@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+google-genai
+pydantic
+python-dotenv
+python-multipart
+jinja2
+duckduckgo-search
+yfinance

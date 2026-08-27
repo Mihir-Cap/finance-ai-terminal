@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <!-- Animated Cinematic Background -->
+    <div class="bg-mesh"></div>
+
+    <div class="app-container">
+
+        <!-- ============================================== -->
+        <!-- VIEW 1: CENTERED INPUT (GLASSMORPHISM)         -->
+        <!-- ============================================== -->
+        <section id="viewInput" class="screen-view active">
+            <div class="glass-panel centered-box">
+                <div class="header-glass">
+                    <h1>Finance AI</h1>
+                    <div class="architect-credits">
+                        <span class="credits-line1">Engineered, Architected and Thought by</span><br>
+                        <strong class="credits-name">Mihir Madkaikar</strong><br>
+                        <span class="credits-gemini">with the help of Gemini</span>
+                    </div>
+                </div>
+
+                <form id="analyzeForm">
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>Company Name</label>
+                            <input type="text" id="companyName" name="company_name" placeholder="e.g., IRCTC" required>
+                        </div>
+                        <div class="form-group half">
+                            <label>Ticker Symbol</label>
+                            <input type="text" id="tickerSymbol" name="ticker_symbol" placeholder="e.g., IRCTC.NS" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Strategic Mandate (Optional)</label>
+                        <input type="text" id="userThesis" name="user_thesis" placeholder="e.g., Focus on M&A readiness or LBO capacity">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annual Report (PDF)</label>
+                        <div class="file-dropzone glass-input" id="dropzone">
+                            <input type="file" id="pdfFile" name="pdf_file" accept=".pdf" required>
+                            <span id="fileNameDisplay">Attach PDF Filing Here</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Analysis Framework</label>
+                        <div class="toggle-container glass-input">
+                            <button type="button" class="toggle-btn active" id="toggleEquity" data-type="equity_research">Equity Research</button>
+                            <button type="button" class="toggle-btn" id="toggleIB" data-type="investment_banking">Investment Banking</button>
+                        </div>
+                        <input type="hidden" id="reportTypeInput" name="report_type" value="equity_research">
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-glow">Execute Analysis</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 2: CIRCULAR LOADING & FLASHING NEWS       -->
+        <!-- ============================================== -->
+        <section id="viewLoading" class="screen-view">
+            <div class="glass-panel loading-center">
+                <!-- SVG Circular Progress Bar -->
+                <div class="circular-progress">
+                    <svg class="progress-ring" width="140" height="140">
+                        <circle class="progress-ring__bg" stroke-width="6" fill="transparent" r="60" cx="70" cy="70"/>
+                        <circle class="progress-ring__circle" id="progressRing" stroke-width="6" fill="transparent" r="60" cx="70" cy="70"/>
+                    </svg>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+                
+                <h3 id="loadingStageTitle" class="loading-title">Synthesizing Institutional Model</h3>
+                
+                <!-- Flashing News Container -->
+                <div class="live-news-container" id="liveNewsContainer">
+                    <div class="news-item active">
+                        <div class="news-source">SYSTEM INITIALIZATION</div>
+                        <div class="news-headline" id="newsHeadlineText">Parsing regulatory disclosures and deploying neural models...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 3: FULL SCREEN REPORT                     -->
+        <!-- ============================================== -->
+        <section id="viewReport" class="screen-view">
+            <div class="report-wrapper">
+                <div class="report-header-actions">
+                    <button id="btnNewAnalysis" class="btn-glass">← New Analysis</button>
+                    <button id="downloadPdfBtn" class="btn-glow-small">Export PDF</button>
+                </div>
+
+                <div id="printableReport" class="printable-area glass-panel report-glass">
+                    <div class="report-title-block">
+                        <span class="badge" id="reportFrameworkBadge">Framework</span>
+                        <h2 id="reportCompanyTitle">Company Name</h2>
+                        <span class="ticker" id="reportTicker">TICKER</span>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- EQUITY RESEARCH SECTION                        -->
+                    <!-- ============================================== -->
+                    <div id="equitySectionContainer">
+                        
+                        <!-- 1. Verdict & Reverse DCF -->
+                        <div class="data-grid top-metrics">
+                            <div class="metric-box"><span>Rating</span><strong id="eqRating" class="text-glow">--</strong></div>
+                            <div class="metric-box"><span>CMP</span><strong id="eqCMP">--</strong></div>
+                            <div class="metric-box"><span>Target Price</span><strong id="eqTarget">--</strong></div>
+                            <div class="metric-box"><span>Upside</span><strong id="eqUpside" class="text-glow">--</strong></div>
+                        </div>
+
+                        <div class="text-block glass-input">
+                            <p><strong>Investment Horizon:</strong> <span id="eqHorizon"></span></p>
+                            <p style="margin-top: 10px;"><strong>Key Thesis:</strong> <span id="eqThesis"></span></p>
+                            <p style="margin-top: 10px;"><strong>Primary Risk:</strong> <span id="eqPrimaryRisk"></span></p>
+                            <p style="margin-top: 10px; color: var(--accent);"><strong>Reverse DCF Insight:</strong> <span id="eqImpliedGrowth"></span></p>
+                        </div>
+
+                        <!-- 2. Signature Scores -->
+                        <div class="data-grid two-col">
+                            <div class="metric-box center"><span>Earnings Quality</span><h3 id="eqScore">0</h3><p id="eqScoreRationale"></p></div>
+                            <div class="metric-box center"><span>Management Execution</span><h3 id="mgScore">0</h3><p id="mgScoreRationale"></p></div>
+                        </div>
+                        <p style="margin-bottom: 30px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+                            <strong>Governance Risk Premium:</strong> <span id="eqGovRisk"></span>
+                        </p>
+
+                        <!-- 3. Segment & Unit Economics -->
+                        <h3 class="section-title">Segment Economics & Profit Contribution</h3>
+                        <table class="minimal-table" id="segmentTable">
+                            <thead><tr><th>Segment</th><th>Revenue Contrib.</th><th>PBIT Margin</th><th>True Profit Contrib.</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <h3 class="section-title">Unit Economics & Key Performance Indicators (KPIs)</h3>
+                        <table class="minimal-table" id="unitKpiTable">
+                            <thead><tr><th>KPI Metric</th><th>Current Value</th><th>Financial Insight</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <!-- 4. Moat & SOTP Valuation -->
+                        <h3 class="section-title">Economic Moat Scorecard</h3>
+                        <table class="minimal-table" id="moatTable">
+                            <thead><tr><th>Moat Category</th><th>Score (out of 5)</th><th>Evidence</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <h3 class="section-title">Sum-of-the-Parts (SOTP) Valuation</h3>
+                        <table class="minimal-table" id="sotpTable">
+                            <thead><tr><th>Segment / Asset</th><th>Applied Multiple</th><th>Implied Value</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <!-- 5. Expectation vs Reality -->
+                        <h3 class="section-title">Earnings Expectation vs. Reality</h3>
+                        <table class="minimal-table" id="expectationTable">
+                            <thead><tr><th>Metric</th><th>Expectation</th><th>Actual Reported</th><th>Surprise</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <!-- 6. Scenarios & Catalysts -->
+                        <h3 class="section-title">Scenario Analysis (Bull / Base / Bear)</h3>
+                        <table class="minimal-table" id="scenarioTable">
+                            <thead><tr><th>Scenario</th><th>Operating Assumptions</th><th>Target Price</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <h3 class="section-title">Catalyst Calendar</h3>
+                        <table class="minimal-table" id="catalystTable">
+                            <thead><tr><th>Timeframe</th><th>Catalyst Event</th><th>Expected Impact</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        
+                        <div class="text-block glass-input" style="margin-top: 20px;">
+                            <p><strong>Policy & Governance Risk:</strong> <span id="eqPolicyRisk"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- INVESTMENT BANKING SECTION                     -->
+                    <!-- ============================================== -->
+                    <div id="ibSectionContainer">
+                        
+                        <!-- 1. Strategic Situation & Capital Allocation -->
+                        <div class="text-block glass-input">
+                            <h3>Strategic Situation & Capital Structure</h3>
+                            <p id="ibStrategicOverview"></p>
+                            <p id="ibCapitalStructure" class="muted" style="margin-top: 10px;"></p>
+                            <p style="margin-top: 15px; color: var(--accent);"><strong>Capital Allocation Strategy:</strong> <span id="ibCapitalAllocation"></span></p>
+                        </div>
+
+                        <!-- 2. Signature Scores (IB) -->
+                        <div class="data-grid two-col">
+                            <div class="metric-box center"><span>Earnings Quality</span><h3 id="ibEqScore">0</h3><p id="ibEqScoreRationale"></p></div>
+                            <div class="metric-box center"><span>Management Execution</span><h3 id="ibMgScore">0</h3><p id="ibMgScoreRationale"></p></div>
+                        </div>
+
+                        <!-- 3. Transaction Perimeter -->
+                        <h3 class="section-title">Hypothetical Transaction Perimeter</h3>
+                        <div class="data-grid top-metrics">
+                            <div class="metric-box"><span>Target Asset</span><strong id="ibTargetAsset" style="font-size: 0.95rem;">--</strong></div>
+                            <div class="metric-box"><span>Logical Buyer</span><strong id="ibBuyerArchetype" style="font-size: 0.95rem;">--</strong></div>
+                            <div class="metric-box"><span>Ownership</span><strong id="ibProposedOwnership" style="font-size: 0.95rem;">--</strong></div>
+                        </div>
+                        <p style="margin-bottom: 30px; font-size: 0.95rem;"><strong>Strategic Rationale:</strong> <span id="ibTxnRationale"></span></p>
+
+                        <!-- 4. Sources/Uses, Synergies, Returns -->
+                        <div class="data-grid two-col">
+                            <div class="metric-box">
+                                <span>Sources & Uses of Funds</span>
+                                <p style="margin-top: 10px;"><strong>Uses:</strong> <span id="ibUses"></span></p>
+                                <p style="margin-top: 10px;"><strong>Sources:</strong> <span id="ibSources"></span></p>
+                            </div>
+                            <div class="metric-box">
+                                <span>Synergy Bridge & Friction</span>
+                                <p style="margin-top: 10px;"><strong>Revenue Synergies:</strong> <span id="ibRevSyn"></span></p>
+                                <p style="margin-top: 8px;"><strong>Cost Synergies:</strong> <span id="ibCostSyn"></span></p>
+                                <p style="margin-top: 8px; color: #ff4d4d;"><strong>Integration Friction:</strong> <span id="ibFriction"></span></p>
+                            </div>
+                        </div>
+
+                        <div class="text-block glass-input">
+                            <h3>Estimated Deal Returns</h3>
+                            <p><strong>Accretion / Dilution:</strong> <span id="ibAccretion"></span></p>
+                            <p style="margin-top: 8px;"><strong>IRR & Payback:</strong> <span id="ibIRR"></span></p>
+                        </div>
+
+                        <!-- 5. Alternatives & Regulatory Map -->
+                        <h3 class="section-title">Strategic Alternatives Matrix</h3>
+                        <table class="minimal-table" id="alternativesTable">
+                            <thead><tr><th>Alternative Maneuver</th><th>Feasibility</th><th>Rationale / Blockers</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <h3 class="section-title">Regulatory & Execution Roadmap</h3>
+                        <table class="minimal-table" id="regulatoryTable">
+                            <thead><tr><th>Execution Step</th><th>Description & Clearances Required</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+
+                        <div class="text-block glass-input" style="border-left: 4px solid var(--accent);">
+                            <h3>Strategic Advisory Verdict</h3>
+                            <p id="ibFinalVerdict"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- FINANCE AI ASSISTANT (Bottom Right)            -->
+        <!-- ============================================== -->
+        <button id="chatToggleBtn" class="chat-toggle-btn">
+            <span style="margin-right: 8px;">✨</span> Finance AI Assistant
+        </button>
+        
+        <div id="chatWindow" class="chat-window glass-panel hidden">
+            <div class="chat-header">
+                <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700;">Finance AI Assistant</span>
+                <button id="closeChatBtn" class="close-chat">✖</button>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message ai-message">Hello! I am your integrated Finance AI Assistant. Ask me to dive deeper into the loaded report.</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Ask a question..." autocomplete="off">
+                <button id="sendChatBtn">Send</button>
+            </div>
+        </div>
+
+    </div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
