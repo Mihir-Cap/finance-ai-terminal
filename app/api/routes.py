@@ -4,7 +4,7 @@ from typing import Optional, Union, List
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Query
 from app.schemas.report import EquityResearchReport, InvestmentBankingReport, ChatRequest
 from app.services.gemini_service import search_market_data, generate_equity_report, generate_ib_report, answer_finance_question
-from ddgs import DDGS
+from duckduckgo_search import DDGS
 
 router = APIRouter()
 
