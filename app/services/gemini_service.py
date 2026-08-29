@@ -1,12 +1,25 @@
 import os
+import time
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 import yfinance as yf
 from google import genai
 from google.genai import types
+from google.genai.errors import APIError
 from app.core.config import settings
 from app.schemas.report import EquityResearchReport, InvestmentBankingReport
 from duckduckgo_search import DDGS
 
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
+
+# Helper decorator to automatically retry on 503 / overloaded errors
+def retry_on_gemini_unavailable():
+    return retry(
+        reraise=True,
+        stop=stop_after_attempt(5),  # Try up to 5 times
+        wait=wait_exponential(multiplier=2, min=4, max=30),  # Wait 4s, 8s, 16s...
+        retry=retry_if_exception_type((APIError, Exception)),
+        before_sleep=lambda retry_state: print(f"Google AI servers busy (503). Retrying...")
+    )
 
 def fetch_financial_ratios(ticker_symbol: str) -> str:
     """
@@ -20,7 +33,6 @@ def fetch_financial_ratios(ticker_symbol: str) -> str:
         is_indian_stock = ticker_symbol.upper().endswith(('.NS', '.BO'))
         currency_sym = "₹" if is_indian_stock else "$"
         
-        # 1. Market Capitalization & Share Price
         current_price = info.get('currentPrice') or info.get('regularMarketPrice') or 0.0
         shares_out = info.get('sharesOutstanding') or 0
         market_cap_val = info.get('marketCap') or (current_price * shares_out if current_price and shares_out else 0)
@@ -34,7 +46,6 @@ def fetch_financial_ratios(ticker_symbol: str) -> str:
             
         cmp_str = f"{currency_sym}{current_price:,.2f}" if current_price else "N/A"
 
-        # 2. Multiples & Margins
         pe_ratio = f"{info.get('trailingPE', 0):.2f}x" if info.get('trailingPE') else 'N/A'
         pb_ratio = f"{info.get('priceToBook', 0):.2f}x" if info.get('priceToBook') else 'N/A'
         roe = f"{info.get('returnOnEquity', 0) * 100:.2f}%" if info.get('returnOnEquity') else 'N/A'
@@ -42,7 +53,6 @@ def fetch_financial_ratios(ticker_symbol: str) -> str:
         operating_margin = f"{info.get('operatingMargins', 0) * 100:.2f}%" if info.get('operatingMargins') else 'N/A'
         net_margin = f"{info.get('profitMargins', 0) * 100:.2f}%" if info.get('profitMargins') else 'N/A'
 
-        # 3. Capital Structure (True Debt vs Cash)
         total_debt_val = info.get('totalDebt') or 0
         total_cash_val = info.get('totalCash') or 0
         
@@ -65,7 +75,6 @@ def fetch_financial_ratios(ticker_symbol: str) -> str:
         else:
             debt_to_equity = "N/A"
 
-        # 4. Historical Stock Performance
         hist = stock.history(period="2y")
         perf_text = "N/A"
         if not hist.empty:
@@ -132,8 +141,8 @@ def fetch_web_news(company_name: str) -> str:
     except Exception as e:
         return f"Could not fetch news: {e}"
 
+@retry_on_gemini_unavailable()
 def search_market_data(company_name: str, ticker_symbol: str) -> str:
-    """Combines hard market data with recent corporate disclosures."""
     ratios_data = fetch_financial_ratios(ticker_symbol)
     news_data = fetch_web_news(company_name)
     
@@ -159,9 +168,7 @@ def search_market_data(company_name: str, ticker_symbol: str) -> str:
     )
     return response.text
 
-# ==========================================
-# REPORT GENERATOR 1: EQUITY RESEARCH
-# ==========================================
+@retry_on_gemini_unavailable()
 def generate_equity_report(pdf_file_path: str, company_name: str, live_data: str, user_thesis: str = "") -> EquityResearchReport:
     uploaded_pdf = client.files.upload(file=pdf_file_path)
     
@@ -200,21 +207,21 @@ def generate_equity_report(pdf_file_path: str, company_name: str, live_data: str
     Output strictly conforming to the EquityResearchReport schema.
     """
     
-    response = client.models.generate_content(
-        model='gemini-3.6-flash',
-        contents=[prompt, uploaded_pdf],
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=EquityResearchReport,
-            temperature=0.1,
+    try:
+        response = client.models.generate_content(
+            model='gemini-3.6-flash',
+            contents=[prompt, uploaded_pdf],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=EquityResearchReport,
+                temperature=0.1,
+            )
         )
-    )
-    client.files.delete(name=uploaded_pdf.name)
-    return response.parsed
+        return response.parsed
+    finally:
+        client.files.delete(name=uploaded_pdf.name)
 
-# ==========================================
-# REPORT GENERATOR 2: INVESTMENT BANKING
-# ==========================================
+@retry_on_gemini_unavailable()
 def generate_ib_report(pdf_file_path: str, company_name: str, live_data: str, user_thesis: str = "") -> InvestmentBankingReport:
     uploaded_pdf = client.files.upload(file=pdf_file_path)
     
@@ -250,21 +257,20 @@ def generate_ib_report(pdf_file_path: str, company_name: str, live_data: str, us
     Output strictly conforming to the InvestmentBankingReport schema.
     """
     
-    response = client.models.generate_content(
-        model='gemini-3.6-flash',
-        contents=[prompt, uploaded_pdf],
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=InvestmentBankingReport,
-            temperature=0.1,
+    try:
+        response = client.models.generate_content(
+            model='gemini-3.6-flash',
+            contents=[prompt, uploaded_pdf],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=InvestmentBankingReport,
+                temperature=0.1,
+            )
         )
-    )
-    client.files.delete(name=uploaded_pdf.name)
-    return response.parsed
+        return response.parsed
+    finally:
+        client.files.delete(name=uploaded_pdf.name)
 
-# ==========================================
-# CHAT ASSISTANT
-# ==========================================
 def answer_finance_question(message: str, context: str = "") -> str:
     prompt = f"""
     You are an expert institutional financial analyst and investment banker.
