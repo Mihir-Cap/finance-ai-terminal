@@ -1,7 +1,8 @@
 import os
 import time
+import requests
+import warnings
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
-import yfinance as yf
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
@@ -9,7 +10,11 @@ from app.core.config import settings
 from app.schemas.report import EquityResearchReport, InvestmentBankingReport
 from duckduckgo_search import DDGS
 
+# Mute the DuckDuckGo runtime warning to keep your Render logs clean
+warnings.filterwarnings("ignore", category=RuntimeWarning, module="duckduckgo_search")
+
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
+FMP_API_KEY = settings.FMP_API_KEY
 
 # Helper decorator to automatically retry on 503 / overloaded errors
 def retry_on_gemini_unavailable():
@@ -23,19 +28,39 @@ def retry_on_gemini_unavailable():
 
 def fetch_financial_ratios(ticker_symbol: str) -> str:
     """
-    Fetches market data via yfinance, verifying market cap,
+    Fetches market data via Financial Modeling Prep (FMP) API, verifying market cap,
     true borrowings, cash balances, and historical stock trends.
     """
     try:
-        stock = yf.Ticker(ticker_symbol)
-        info = stock.info
+        base_url = "https://financialmodelingprep.com/api/v3"
+        
+        # 1. Profile (Price, Market Cap)
+        profile_resp = requests.get(f"{base_url}/profile/{ticker_symbol}?apikey={FMP_API_KEY}").json()
+        if not profile_resp:
+            return f"Could not find FMP profile for {ticker_symbol}."
+        profile = profile_resp[0]
+        
+        # 2. Key Metrics TTM (PE, PB, ROE, Debt/Equity, EV)
+        metrics_resp = requests.get(f"{base_url}/key-metrics-ttm/{ticker_symbol}?apikey={FMP_API_KEY}").json()
+        metrics = metrics_resp[0] if metrics_resp else {}
+        
+        # 3. Balance Sheet (Debt, Cash)
+        bs_resp = requests.get(f"{base_url}/balance-sheet-statement/{ticker_symbol}?limit=1&apikey={FMP_API_KEY}").json()
+        bs = bs_resp[0] if bs_resp else {}
+        
+        # 4. Income Statement (Margins)
+        inc_resp = requests.get(f"{base_url}/income-statement/{ticker_symbol}?limit=1&apikey={FMP_API_KEY}").json()
+        inc = inc_resp[0] if inc_resp else {}
+        
+        # 5. Historical Prices (for performance tracking)
+        hist_resp = requests.get(f"{base_url}/historical-price-full/{ticker_symbol}?timeseries=260&apikey={FMP_API_KEY}").json()
+        hist_data = hist_resp.get('historical', [])
         
         is_indian_stock = ticker_symbol.upper().endswith(('.NS', '.BO'))
         currency_sym = "₹" if is_indian_stock else "$"
         
-        current_price = info.get('currentPrice') or info.get('regularMarketPrice') or 0.0
-        shares_out = info.get('sharesOutstanding') or 0
-        market_cap_val = info.get('marketCap') or (current_price * shares_out if current_price and shares_out else 0)
+        current_price = profile.get('price', 0.0)
+        market_cap_val = profile.get('mktCap', 0)
         
         if is_indian_stock and market_cap_val:
             market_cap_str = f"₹{market_cap_val / 10_000_000:,.2f} Crore"
@@ -46,62 +71,61 @@ def fetch_financial_ratios(ticker_symbol: str) -> str:
             
         cmp_str = f"{currency_sym}{current_price:,.2f}" if current_price else "N/A"
 
-        pe_ratio = f"{info.get('trailingPE', 0):.2f}x" if info.get('trailingPE') else 'N/A'
-        pb_ratio = f"{info.get('priceToBook', 0):.2f}x" if info.get('priceToBook') else 'N/A'
-        roe = f"{info.get('returnOnEquity', 0) * 100:.2f}%" if info.get('returnOnEquity') else 'N/A'
-        roce = f"{info.get('returnOnAssets', 0) * 100:.2f}%" if info.get('returnOnAssets') else 'N/A'
-        operating_margin = f"{info.get('operatingMargins', 0) * 100:.2f}%" if info.get('operatingMargins') else 'N/A'
-        net_margin = f"{info.get('profitMargins', 0) * 100:.2f}%" if info.get('profitMargins') else 'N/A'
+        pe_ratio = f"{metrics.get('peRatioTTM', 0):.2f}x" if metrics.get('peRatioTTM') else 'N/A'
+        pb_ratio = f"{metrics.get('pbRatioTTM', 0):.2f}x" if metrics.get('pbRatioTTM') else 'N/A'
+        roe = f"{metrics.get('roeTTM', 0) * 100:.2f}%" if metrics.get('roeTTM') else 'N/A'
+        roce = f"{metrics.get('roicTTM', 0) * 100:.2f}%" if metrics.get('roicTTM') else 'N/A'
+        
+        operating_margin = f"{inc.get('operatingIncomeRatio', 0) * 100:.2f}%" if inc.get('operatingIncomeRatio') else 'N/A'
+        net_margin = f"{inc.get('netIncomeRatio', 0) * 100:.2f}%" if inc.get('netIncomeRatio') else 'N/A'
 
-        total_debt_val = info.get('totalDebt') or 0
-        total_cash_val = info.get('totalCash') or 0
+        total_debt_val = bs.get('totalDebt', 0)
+        total_cash_val = bs.get('cashAndCashEquivalents', 0)
+        ev_val = metrics.get('enterpriseValueTTM') or (market_cap_val + total_debt_val - total_cash_val)
         
         if is_indian_stock:
             debt_str = f"₹{total_debt_val / 10_000_000:,.2f} Crore" if total_debt_val > 0 else "₹0 (Debt-Free)"
             cash_str = f"₹{total_cash_val / 10_000_000:,.2f} Crore" if total_cash_val else "N/A"
-            ev_val = info.get('enterpriseValue') or (market_cap_val + total_debt_val - total_cash_val)
             ev_str = f"₹{ev_val / 10_000_000:,.2f} Crore" if ev_val else "N/A"
         else:
             debt_str = f"${total_debt_val / 1_000_000_000:,.2f} Billion" if total_debt_val > 0 else "$0 (Debt-Free)"
             cash_str = f"${total_cash_val / 1_000_000_000:,.2f} Billion" if total_cash_val else "N/A"
-            ev_val = info.get('enterpriseValue') or (market_cap_val + total_debt_val - total_cash_val)
             ev_str = f"${ev_val / 1_000_000_000:,.2f} Billion" if ev_val else "N/A"
 
-        debt_to_equity_val = info.get('debtToEquity')
+        debt_to_equity_val = metrics.get('debtToEquityTTM')
         if total_debt_val == 0:
             debt_to_equity = "0.00x (Debt-Free)"
         elif debt_to_equity_val is not None:
-            debt_to_equity = f"{debt_to_equity_val / 100:.2f}x" if debt_to_equity_val > 5 else f"{debt_to_equity_val:.2f}x"
+            debt_to_equity = f"{debt_to_equity_val:.2f}x"
         else:
             debt_to_equity = "N/A"
 
-        hist = stock.history(period="2y")
+        # Calculate exactly matching stock performance historicals
         perf_text = "N/A"
-        if not hist.empty:
-            hist = hist.dropna(subset=['Close'])
-        
-        if len(hist) >= 2:
-            current_close = float(hist['Close'].iloc[-1])
+        if hist_data and len(hist_data) >= 2:
+            current_close = float(hist_data[0].get('close', current_price))
+            
             def calc_perf(target_days):
-                actual_days = min(target_days, len(hist) - 1)
+                actual_days = min(target_days, len(hist_data) - 1)
                 if actual_days > 0:
-                    prev_val = float(hist['Close'].iloc[-(actual_days + 1)])
+                    prev_val = float(hist_data[actual_days].get('close', 0))
                     if prev_val > 0:
                         val = ((current_close - prev_val) / prev_val) * 100
                         direction = "▲ (Higher)" if val > 0 else ("▼ (Lower)" if val < 0 else "Flat")
                         return f"{val:+.2f}% {direction}"
                 return "N/A"
             
-            perf_text = f"""
+            perf_text = f'''
             1 Year: {calc_perf(252)}
             6 Months: {calc_perf(126)}
             3 Months: {calc_perf(63)}
             1 Month: {calc_perf(21)}
             1 Week: {calc_perf(5)}
             Last Session: {calc_perf(1)}
-            """
+            '''
 
-        ratios_text = f"""
+        # Format matches the exact string structure we used before
+        ratios_text = f'''
         Current Market Price (CMP): {cmp_str}
         Market Capitalization: {market_cap_str}
         Enterprise Value (EV): {ev_str}
@@ -117,7 +141,7 @@ def fetch_financial_ratios(ticker_symbol: str) -> str:
         
         --- EXACT STOCK PERFORMANCE ---
         {perf_text}
-        """
+        '''
         return ratios_text
     except Exception as e:
         return f"Could not fetch financial ratios: {e}"
@@ -137,7 +161,7 @@ def fetch_web_news(company_name: str) -> str:
                 for r in results:
                     aggregated_results.append(f"Title: {r.get('title', '')}\nSummary: {r.get('body', '')}")
             
-            return "\n\n".join(aggregated_results)
+            return "\\n\\n".join(aggregated_results)
     except Exception as e:
         return f"Could not fetch news: {e}"
 

@@ -6,6 +6,7 @@ load_dotenv()
 
 class Settings:
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    FMP_API_KEY: str = os.getenv("FMP_API_KEY", "")  # Add this new line
     APP_NAME: str = "Finance AI Intelligence Terminal"
     DEBUG: bool = True
 

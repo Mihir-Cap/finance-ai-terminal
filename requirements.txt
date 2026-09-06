@@ -1,9 +1,10 @@
 fastapi
 uvicorn
-google-genai
-pydantic
-python-dotenv
 python-multipart
-jinja2
+google-genai
+requests
 duckduckgo-search
-yfinance
+pydantic
+pydantic-settings
+python-dotenv
+jinja2
