@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 14,
+  "totalBatches": 2,
+  "exportsByPath": {
+    "app/api/__init__.py": [],
+    "app/api/routes.py": [
+      "get_quick_news",
+      "analyze_company",
+      "chat_endpoint"
+    ],
+    "app/core/__init__.py": [],
+    "app/core/config.py": [
+      "Settings"
+    ],
+    "app/main.py": [
+      "serve_dashboard"
+    ],
+    "app/schemas/__init__.py": [],
+    "app/schemas/report.py": [
+      "SignatureScores",
+      "InvestmentVerdict",
+      "SegmentEconomics",
+      "UnitEconomics",
+      "MoatScorecard",
+      "SOTPValuation",
+      "ExpectationVsReality",
+      "ScenarioAnalysis",
+      "CatalystCalendar",
+      "EquityResearchReport",
+      "StrategicAlternative",
+      "HypotheticalTransaction",
+      "SourcesAndUses",
+      "SynergyBridge",
+      "DealReturns",
+      "RegulatoryExecutionMap",
+      "CapitalAllocationAnalysis",
+      "InvestmentBankingReport",
+      "ChatRequest"
+    ],
+    "app/services/__init__.py": [],
+    "app/services/gemini_service.py": [
+      "retry_on_gemini_unavailable",
+      "fetch_financial_ratios",
+      "fetch_web_news",
+      "search_market_data",
+      "generate_equity_report",
+      "generate_ib_report",
+      "answer_finance_question"
+    ],
+    "static/js/app.js": [],
+    "test_search.py": []
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "app/api/routes.py",
+          "language": "python",
+          "sizeLines": 97,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/schemas/report.py",
+          "language": "python",
+          "sizeLines": 140,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/services/gemini_service.py",
+          "language": "python",
+          "sizeLines": 314,
+          "fileCategory": "code"
+        },
+        {
+          "path": "test_search.py",
+          "language": "python",
+          "sizeLines": 9,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "app/api/routes.py": [
+          "app/schemas/report.py",
+          "app/services/gemini_service.py"
+        ],
+        "app/schemas/report.py": [],
+        "app/services/gemini_service.py": [
+          "app/core/config.py",
+          "app/schemas/report.py"
+        ],
+        "test_search.py": [
+          "app/services/gemini_service.py"
+        ]
+      },
+      "neighborMap": {
+        "app/api/routes.py": [
+          {
+            "path": "app/main.py",
+            "batchIndex": 2,
+            "symbols": [
+              "serve_dashboard"
+            ]
+          }
+        ],
+        "app/services/gemini_service.py": [
+          {
+            "path": "app/core/config.py",
+            "batchIndex": 2,
+            "symbols": [
+              "Settings"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "app/api/__init__.py",
+          "language": "python",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/core/__init__.py",
+          "language": "python",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/core/config.py",
+          "language": "python",
+          "sizeLines": 20,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/main.py",
+          "language": "python",
+          "sizeLines": 40,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/schemas/__init__.py",
+          "language": "python",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app/services/__init__.py",
+          "language": "python",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "requirements.txt",
+          "language": "txt",
+          "sizeLines": 9,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "static/css/style.css",
+          "language": "css",
+          "sizeLines": 408,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "static/js/app.js",
+          "language": "javascript",
+          "sizeLines": 519,
+          "fileCategory": "code"
+        },
+        {
+          "path": "templates/index.html",
+          "language": "html",
+          "sizeLines": 290,
+          "fileCategory": "markup"
+        }
+      ],
+      "batchImportData": {
+        "app/api/__init__.py": [],
+        "app/core/__init__.py": [],
+        "app/core/config.py": [],
+        "app/main.py": [
+          "app/api/routes.py",
+          "app/core/config.py"
+        ],
+        "app/schemas/__init__.py": [],
+        "app/services/__init__.py": [],
+        "requirements.txt": [],
+        "static/css/style.css": [],
+        "static/js/app.js": [],
+        "templates/index.html": []
+      },
+      "neighborMap": {
+        "app/core/config.py": [
+          {
+            "path": "app/services/gemini_service.py",
+            "batchIndex": 1,
+            "symbols": [
+              "retry_on_gemini_unavailable",
+              "fetch_financial_ratios",
+              "fetch_web_news",
+              "search_market_data",
+              "generate_equity_report",
+              "generate_ib_report",
+              "answer_finance_question"
+            ]
+          }
+        ],
+        "app/main.py": [
+          {
+            "path": "app/api/routes.py",
+            "batchIndex": 1,
+            "symbols": [
+              "get_quick_news",
+              "analyze_company",
+              "chat_endpoint"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

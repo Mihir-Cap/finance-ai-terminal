@@ -1,0 +1,30 @@
+{
+  "issues": [],
+  "warnings": [
+    "Node 'file:app/api/__init__.py' has no edges (orphan)",
+    "Node 'file:app/core/__init__.py' has no edges (orphan)",
+    "Node 'file:app/schemas/__init__.py' has no edges (orphan)",
+    "Node 'file:app/services/__init__.py' has no edges (orphan)"
+  ],
+  "stats": {
+    "totalNodes": 52,
+    "totalEdges": 90,
+    "totalLayers": 7,
+    "tourSteps": 7,
+    "nodeTypes": {
+      "file": 13,
+      "function": 18,
+      "class": 20,
+      "document": 1
+    },
+    "edgeTypes": {
+      "contains": 38,
+      "exports": 31,
+      "imports": 7,
+      "calls": 9,
+      "tested_by": 1,
+      "configures": 1,
+      "depends_on": 3
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+    "projectRoot":  "D:\\finance_ai_projec",
+    "batchFiles":  [
+                       {
+                           "path":  "app/api/routes.py",
+                           "language":  "python",
+                           "sizeLines":  97,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/schemas/report.py",
+                           "language":  "python",
+                           "sizeLines":  140,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/services/gemini_service.py",
+                           "language":  "python",
+                           "sizeLines":  314,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "test_search.py",
+                           "language":  "python",
+                           "sizeLines":  9,
+                           "fileCategory":  "code"
+                       }
+                   ],
+    "batchImportData":  {
+                            "app/api/routes.py":  [
+                                                      "app/schemas/report.py",
+                                                      "app/services/gemini_service.py"
+                                                  ],
+                            "app/schemas/report.py":  [
+
+                                                      ],
+                            "app/services/gemini_service.py":  [
+                                                                   "app/core/config.py",
+                                                                   "app/schemas/report.py"
+                                                               ],
+                            "test_search.py":  [
+                                                   "app/services/gemini_service.py"
+                                               ]
+                        }
+}

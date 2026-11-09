@@ -1,0 +1,65 @@
+[
+  {
+    "id": "layer:entry",
+    "name": "Entry Layer",
+    "description": "Runtime bootstrap and startup wiring for the finance AI terminal application",
+    "nodeIds": [
+      "file:app/main.py"
+    ]
+  },
+  {
+    "id": "layer:api",
+    "name": "API Layer",
+    "description": "FastAPI routes and request handlers that expose finance research and chat endpoints",
+    "nodeIds": [
+      "file:app/api/routes.py",
+      "file:app/api/__init__.py"
+    ]
+  },
+  {
+    "id": "layer:service",
+    "name": "Service Layer",
+    "description": "Business logic and external AI orchestration for market research, web lookups, and report generation",
+    "nodeIds": [
+      "file:app/services/gemini_service.py",
+      "file:app/services/__init__.py"
+    ]
+  },
+  {
+    "id": "layer:data",
+    "name": "Data Layer",
+    "description": "Pydantic report models and schema definitions that shape the financial research output contracts",
+    "nodeIds": [
+      "file:app/schemas/report.py",
+      "file:app/schemas/__init__.py"
+    ]
+  },
+  {
+    "id": "layer:config",
+    "name": "Configuration Layer",
+    "description": "Application settings, environment configuration, and Python dependency declarations for the service runtime",
+    "nodeIds": [
+      "file:app/core/config.py",
+      "file:app/core/__init__.py",
+      "document:requirements.txt"
+    ]
+  },
+  {
+    "id": "layer:ui",
+    "name": "Presentation Layer",
+    "description": "Browser UI, styling, and client-side interactions for the live dashboard and research experience",
+    "nodeIds": [
+      "file:templates/index.html",
+      "file:static/css/style.css",
+      "file:static/js/app.js"
+    ]
+  },
+  {
+    "id": "layer:test",
+    "name": "Test Layer",
+    "description": "Verification scripts that exercise the Gemini-backed research workflow and API behavior",
+    "nodeIds": [
+      "file:test_search.py"
+    ]
+  }
+]

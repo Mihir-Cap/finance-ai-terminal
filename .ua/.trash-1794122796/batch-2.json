@@ -1,0 +1,433 @@
+{
+    "nodes":  [
+                  {
+                      "id":  "file:app/api/__init__.py",
+                      "type":  "file",
+                      "name":  "__init__.py",
+                      "filePath":  "app/api/__init__.py",
+                      "summary":  "Empty initializer for the API package; it defines no exports or runtime behavior.",
+                      "tags":  [
+                                   "python-package",
+                                   "initializer",
+                                   "empty"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:app/core/__init__.py",
+                      "type":  "file",
+                      "name":  "__init__.py",
+                      "filePath":  "app/core/__init__.py",
+                      "summary":  "Empty initializer for the core package; it defines no exports or runtime behavior.",
+                      "tags":  [
+                                   "python-package",
+                                   "initializer",
+                                   "empty"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:app/core/config.py",
+                      "type":  "file",
+                      "name":  "config.py",
+                      "filePath":  "app/core/config.py",
+                      "summary":  "Loads environment variables and centralizes application settings, including API credentials and the required Gemini-key startup validation.",
+                      "tags":  [
+                                   "configuration",
+                                   "environment",
+                                   "validation",
+                                   "api-credentials"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "class:app/core/config.py:Settings",
+                      "type":  "class",
+                      "name":  "Settings",
+                      "filePath":  "app/core/config.py",
+                      "lineRange":  [
+                                        7,
+                                        19
+                                    ],
+                      "summary":  "Defines application identity, debug mode, and Gemini and Financial Modeling Prep credentials, with validation for the required Gemini key.",
+                      "tags":  [
+                                   "configuration",
+                                   "environment",
+                                   "validation"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:app/main.py",
+                      "type":  "file",
+                      "name":  "main.py",
+                      "filePath":  "app/main.py",
+                      "summary":  "Bootstraps the FastAPI application, validates settings, enables CORS, mounts static assets, registers API routes, and serves the dashboard template.",
+                      "tags":  [
+                                   "entry-point",
+                                   "fastapi",
+                                   "api",
+                                   "dashboard"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "function:app/main.py:serve_dashboard",
+                      "type":  "function",
+                      "name":  "serve_dashboard",
+                      "filePath":  "app/main.py",
+                      "lineRange":  [
+                                        34,
+                                        41
+                                    ],
+                      "summary":  "Renders the main dashboard template for the root route with the configured application title.",
+                      "tags":  [
+                                   "api-handler",
+                                   "dashboard",
+                                   "template-rendering"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:app/schemas/__init__.py",
+                      "type":  "file",
+                      "name":  "__init__.py",
+                      "filePath":  "app/schemas/__init__.py",
+                      "summary":  "Empty initializer for the schemas package; it defines no exports or runtime behavior.",
+                      "tags":  [
+                                   "python-package",
+                                   "initializer",
+                                   "empty"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:app/services/__init__.py",
+                      "type":  "file",
+                      "name":  "__init__.py",
+                      "filePath":  "app/services/__init__.py",
+                      "summary":  "Empty initializer for the services package; it defines no exports or runtime behavior.",
+                      "tags":  [
+                                   "python-package",
+                                   "initializer",
+                                   "empty"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "document:requirements.txt",
+                      "type":  "document",
+                      "name":  "requirements.txt",
+                      "filePath":  "requirements.txt",
+                      "summary":  "Lists the Python runtime dependencies for the web application, AI integration, market-data retrieval, request validation, and template rendering.",
+                      "tags":  [
+                                   "dependency-manifest",
+                                   "python",
+                                   "runtime-dependencies",
+                                   "web-framework"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:static/css/style.css",
+                      "type":  "file",
+                      "name":  "style.css",
+                      "filePath":  "static/css/style.css",
+                      "summary":  "Styles the dashboard\u0027s glassmorphism views, forms, report panels, loading animations, and chat UI, with a white-paper print mode for report export.",
+                      "tags":  [
+                                   "stylesheet",
+                                   "glassmorphism",
+                                   "dashboard",
+                                   "print-styles"
+                               ],
+                      "complexity":  "complex"
+                  },
+                  {
+                      "id":  "file:static/js/app.js",
+                      "type":  "file",
+                      "name":  "app.js",
+                      "filePath":  "static/js/app.js",
+                      "summary":  "Implements dashboard interactions, analysis and news requests, loading state, equity and investment-banking report rendering, PDF export, and AI chat.",
+                      "tags":  [
+                                   "frontend",
+                                   "api-client",
+                                   "report-rendering",
+                                   "event-handler",
+                                   "dashboard"
+                               ],
+                      "complexity":  "complex"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:countUpNumber",
+                      "type":  "function",
+                      "name":  "countUpNumber",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        80,
+                                        100
+                                    ],
+                      "summary":  "Animates a numeric report value from zero to its target with eased requestAnimationFrame updates and a fallback for non-numeric values.",
+                      "tags":  [
+                                   "animation",
+                                   "report-ui",
+                                   "utility"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:startLiveNewsStream",
+                      "type":  "function",
+                      "name":  "startLiveNewsStream",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        102,
+                                        154
+                                    ],
+                      "summary":  "Fetches company news for the loading view, falls back to staged analysis messages, and cycles the selected headlines on a timer.",
+                      "tags":  [
+                                   "api-client",
+                                   "market-news",
+                                   "loading-state",
+                                   "event-handler"
+                               ],
+                      "complexity":  "moderate"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:showNextNews",
+                      "type":  "function",
+                      "name":  "showNextNews",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        141,
+                                        152
+                                    ],
+                      "summary":  "Transitions the loading panel to the next rotating news or status item and advances the cyclic item index.",
+                      "tags":  [
+                                   "ui-animation",
+                                   "market-news",
+                                   "loading-state"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:startLoadingSimulation",
+                      "type":  "function",
+                      "name":  "startLoadingSimulation",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        156,
+                                        165
+                                    ],
+                      "summary":  "Starts the simulated progress indicator and advances its displayed percentage toward the pre-completion threshold.",
+                      "tags":  [
+                                   "loading-state",
+                                   "progress-indicator",
+                                   "ui-animation"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:colorizeText",
+                      "type":  "function",
+                      "name":  "colorizeText",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        210,
+                                        227
+                                    ],
+                      "summary":  "Wraps text containing positive or negative investment language in corresponding green or red markup for report presentation.",
+                      "tags":  [
+                                   "report-ui",
+                                   "formatting",
+                                   "investment-verdict"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:renderReport",
+                      "type":  "function",
+                      "name":  "renderReport",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        229,
+                                        395
+                                    ],
+                      "summary":  "Populates the selected equity-research or investment-banking report view, including valuation metrics, narratives, and model tables.",
+                      "tags":  [
+                                   "report-rendering",
+                                   "equity-research",
+                                   "investment-banking",
+                                   "data-display"
+                               ],
+                      "complexity":  "complex"
+                  },
+                  {
+                      "id":  "function:static/js/app.js:sendChatMessage",
+                      "type":  "function",
+                      "name":  "sendChatMessage",
+                      "filePath":  "static/js/app.js",
+                      "lineRange":  [
+                                        475,
+                                        502
+                                    ],
+                      "summary":  "Sends a chat question and any currently displayed report context to the chat API, then renders the response or a connection error.",
+                      "tags":  [
+                                   "api-client",
+                                   "chat",
+                                   "event-handler",
+                                   "report-context"
+                               ],
+                      "complexity":  "simple"
+                  },
+                  {
+                      "id":  "file:templates/index.html",
+                      "type":  "file",
+                      "name":  "index.html",
+                      "filePath":  "templates/index.html",
+                      "summary":  "Defines the dashboard page with company and PDF inputs, loading and live-news UI, equity and deal-analysis report sections, chat, and PDF export controls.",
+                      "tags":  [
+                                   "dashboard",
+                                   "template",
+                                   "equity-research",
+                                   "investment-banking",
+                                   "chat-interface"
+                               ],
+                      "complexity":  "complex"
+                  }
+              ],
+    "edges":  [
+                  {
+                      "source":  "file:app/main.py",
+                      "target":  "file:app/api/routes.py",
+                      "type":  "imports",
+                      "direction":  "forward",
+                      "weight":  0.7
+                  },
+                  {
+                      "source":  "file:app/main.py",
+                      "target":  "file:app/core/config.py",
+                      "type":  "imports",
+                      "direction":  "forward",
+                      "weight":  0.7
+                  },
+                  {
+                      "source":  "file:app/core/config.py",
+                      "target":  "class:app/core/config.py:Settings",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:app/core/config.py",
+                      "target":  "class:app/core/config.py:Settings",
+                      "type":  "exports",
+                      "direction":  "forward",
+                      "weight":  0.8
+                  },
+                  {
+                      "source":  "file:app/main.py",
+                      "target":  "function:app/main.py:serve_dashboard",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:app/main.py",
+                      "target":  "function:app/main.py:serve_dashboard",
+                      "type":  "exports",
+                      "direction":  "forward",
+                      "weight":  0.8
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:countUpNumber",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:startLiveNewsStream",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:showNextNews",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:startLoadingSimulation",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:colorizeText",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:renderReport",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "file:static/js/app.js",
+                      "target":  "function:static/js/app.js:sendChatMessage",
+                      "type":  "contains",
+                      "direction":  "forward",
+                      "weight":  1.0
+                  },
+                  {
+                      "source":  "function:static/js/app.js:startLiveNewsStream",
+                      "target":  "function:app/api/routes.py:get_quick_news",
+                      "type":  "calls",
+                      "direction":  "forward",
+                      "weight":  0.8
+                  },
+                  {
+                      "source":  "function:static/js/app.js:sendChatMessage",
+                      "target":  "function:app/api/routes.py:chat_endpoint",
+                      "type":  "calls",
+                      "direction":  "forward",
+                      "weight":  0.8
+                  },
+                  {
+                      "source":  "document:requirements.txt",
+                      "target":  "file:app/main.py",
+                      "type":  "configures",
+                      "direction":  "forward",
+                      "weight":  0.6
+                  },
+                  {
+                      "source":  "file:app/main.py",
+                      "target":  "file:templates/index.html",
+                      "type":  "depends_on",
+                      "direction":  "forward",
+                      "weight":  0.6
+                  },
+                  {
+                      "source":  "file:templates/index.html",
+                      "target":  "file:static/css/style.css",
+                      "type":  "depends_on",
+                      "direction":  "forward",
+                      "weight":  0.6
+                  },
+                  {
+                      "source":  "file:templates/index.html",
+                      "target":  "file:static/js/app.js",
+                      "type":  "depends_on",
+                      "direction":  "forward",
+                      "weight":  0.6
+                  }
+              ]
+}

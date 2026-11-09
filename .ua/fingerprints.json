@@ -1,0 +1,737 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "6fce6342a8a194d8fba8878213450f859e669e63",
+  "generatedAt": "2026-11-08T07:26:02.159Z",
+  "files": {
+    "app/api/__init__.py": {
+      "filePath": "app/api/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "app/api/routes.py": {
+      "filePath": "app/api/routes.py",
+      "contentHash": "9eb185ce842a9eb9fe4236adfab6a370ec66bd0093a89724e404438872f5d693",
+      "functions": [
+        {
+          "name": "get_quick_news",
+          "params": [
+            "company_name"
+          ],
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "analyze_company",
+          "params": [
+            "company_name",
+            "ticker_symbol",
+            "user_thesis",
+            "report_type",
+            "pdf_file"
+          ],
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "chat_endpoint",
+          "params": [
+            "request"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional",
+            "Union",
+            "List"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "UploadFile",
+            "File",
+            "Form",
+            "HTTPException",
+            "Query"
+          ]
+        },
+        {
+          "source": "app.schemas.report",
+          "specifiers": [
+            "EquityResearchReport",
+            "InvestmentBankingReport",
+            "ChatRequest"
+          ]
+        },
+        {
+          "source": "app.services.gemini_service",
+          "specifiers": [
+            "search_market_data",
+            "generate_equity_report",
+            "generate_ib_report",
+            "answer_finance_question"
+          ]
+        },
+        {
+          "source": "duckduckgo_search",
+          "specifiers": [
+            "DDGS"
+          ]
+        }
+      ],
+      "exports": [
+        "get_quick_news",
+        "analyze_company",
+        "chat_endpoint"
+      ],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "app/core/__init__.py": {
+      "filePath": "app/core/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "app/core/config.py": {
+      "filePath": "app/core/config.py",
+      "contentHash": "edbc4488b35c8814ea03ac646b381640e8e067de4eac9cbd7b90e7f834804616",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Settings",
+          "methods": [
+            "validate"
+          ],
+          "properties": [
+            "GEMINI_API_KEY",
+            "FMP_API_KEY",
+            "APP_NAME",
+            "DEBUG"
+          ],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "dotenv",
+          "specifiers": [
+            "load_dotenv"
+          ]
+        }
+      ],
+      "exports": [
+        "Settings"
+      ],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "app/main.py": {
+      "filePath": "app/main.py",
+      "contentHash": "aac067045048692c8be51ecb5031a8e464e3ad9ab1067eb5fedc1455cca85fb0",
+      "functions": [
+        {
+          "name": "serve_dashboard",
+          "params": [
+            "request"
+          ],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "FastAPI",
+            "Request"
+          ]
+        },
+        {
+          "source": "fastapi.staticfiles",
+          "specifiers": [
+            "StaticFiles"
+          ]
+        },
+        {
+          "source": "fastapi.templating",
+          "specifiers": [
+            "Jinja2Templates"
+          ]
+        },
+        {
+          "source": "fastapi.middleware.cors",
+          "specifiers": [
+            "CORSMiddleware"
+          ]
+        },
+        {
+          "source": "app.core.config",
+          "specifiers": [
+            "settings"
+          ]
+        },
+        {
+          "source": "app.api.routes",
+          "specifiers": [
+            "api_router"
+          ]
+        }
+      ],
+      "exports": [
+        "serve_dashboard"
+      ],
+      "totalLines": 41,
+      "hasStructuralAnalysis": true
+    },
+    "app/schemas/__init__.py": {
+      "filePath": "app/schemas/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "app/schemas/report.py": {
+      "filePath": "app/schemas/report.py",
+      "contentHash": "fcd6d9803d0c6b0e1234d40dba26fdf71c880fd6ac0ef74a25c228830b61f156",
+      "functions": [],
+      "classes": [
+        {
+          "name": "SignatureScores",
+          "methods": [],
+          "properties": [
+            "earnings_quality_score",
+            "earnings_quality_rationale",
+            "management_execution_score",
+            "management_execution_rationale",
+            "governance_risk_premium"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "InvestmentVerdict",
+          "methods": [],
+          "properties": [
+            "rating",
+            "current_market_price",
+            "target_price",
+            "upside_downside",
+            "investment_horizon",
+            "key_thesis",
+            "primary_risk",
+            "implied_growth_expectation"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "SegmentEconomics",
+          "methods": [],
+          "properties": [
+            "segment_name",
+            "revenue_contribution",
+            "pbit_margin",
+            "profit_contribution"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "UnitEconomics",
+          "methods": [],
+          "properties": [
+            "kpi_name",
+            "current_value",
+            "analysis_insight"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "MoatScorecard",
+          "methods": [],
+          "properties": [
+            "category",
+            "score",
+            "evidence"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "SOTPValuation",
+          "methods": [],
+          "properties": [
+            "segment",
+            "applied_multiple",
+            "implied_value"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "ExpectationVsReality",
+          "methods": [],
+          "properties": [
+            "metric",
+            "expectation",
+            "actual",
+            "surprise"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "ScenarioAnalysis",
+          "methods": [],
+          "properties": [
+            "scenario_name",
+            "assumptions",
+            "target_price"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "CatalystCalendar",
+          "methods": [],
+          "properties": [
+            "timeframe",
+            "catalyst_event",
+            "impact"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "EquityResearchReport",
+          "methods": [],
+          "properties": [
+            "company_name",
+            "ticker_symbol",
+            "investment_verdict",
+            "signature_scores",
+            "segment_economics",
+            "unit_economics_kpis",
+            "economic_moat",
+            "sotp_valuation",
+            "expectation_vs_reality",
+            "scenario_analysis",
+            "catalyst_calendar",
+            "policy_and_governance_risk"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "StrategicAlternative",
+          "methods": [],
+          "properties": [
+            "alternative_type",
+            "feasibility",
+            "rationale"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "HypotheticalTransaction",
+          "methods": [],
+          "properties": [
+            "target_asset",
+            "buyer_archetype",
+            "proposed_ownership",
+            "strategic_rationale"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "SourcesAndUses",
+          "methods": [],
+          "properties": [
+            "uses_of_funds",
+            "sources_of_funds"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "SynergyBridge",
+          "methods": [],
+          "properties": [
+            "revenue_synergies",
+            "cost_synergies",
+            "integration_costs"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "DealReturns",
+          "methods": [],
+          "properties": [
+            "accretion_dilution",
+            "irr_and_payback"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "RegulatoryExecutionMap",
+          "methods": [],
+          "properties": [
+            "step",
+            "description"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "CapitalAllocationAnalysis",
+          "methods": [],
+          "properties": [
+            "excess_cash_strategy"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "InvestmentBankingReport",
+          "methods": [],
+          "properties": [
+            "company_name",
+            "ticker_symbol",
+            "strategic_situation_overview",
+            "capital_structure_metrics",
+            "signature_scores",
+            "capital_allocation",
+            "strategic_alternatives",
+            "hypothetical_transaction",
+            "sources_and_uses",
+            "synergy_analysis",
+            "deal_returns",
+            "regulatory_execution_map",
+            "strategic_advisory_verdict"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "ChatRequest",
+          "methods": [],
+          "properties": [
+            "message",
+            "context"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "List",
+            "Optional"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        }
+      ],
+      "exports": [
+        "SignatureScores",
+        "InvestmentVerdict",
+        "SegmentEconomics",
+        "UnitEconomics",
+        "MoatScorecard",
+        "SOTPValuation",
+        "ExpectationVsReality",
+        "ScenarioAnalysis",
+        "CatalystCalendar",
+        "EquityResearchReport",
+        "StrategicAlternative",
+        "HypotheticalTransaction",
+        "SourcesAndUses",
+        "SynergyBridge",
+        "DealReturns",
+        "RegulatoryExecutionMap",
+        "CapitalAllocationAnalysis",
+        "InvestmentBankingReport",
+        "ChatRequest"
+      ],
+      "totalLines": 141,
+      "hasStructuralAnalysis": true
+    },
+    "app/services/__init__.py": {
+      "filePath": "app/services/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "app/services/gemini_service.py": {
+      "filePath": "app/services/gemini_service.py",
+      "contentHash": "3815fbeabc2b63ea5554f0fb9b4754baa433af54d311807b10222c49556bdfe1",
+      "functions": [
+        {
+          "name": "retry_on_gemini_unavailable",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "fetch_financial_ratios",
+          "params": [
+            "ticker_symbol"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 119
+        },
+        {
+          "name": "fetch_web_news",
+          "params": [
+            "company_name"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "search_market_data",
+          "params": [
+            "company_name",
+            "ticker_symbol"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "generate_equity_report",
+          "params": [
+            "pdf_file_path",
+            "company_name",
+            "live_data",
+            "user_thesis"
+          ],
+          "returnType": "EquityResearchReport",
+          "exported": true,
+          "lineCount": 51
+        },
+        {
+          "name": "generate_ib_report",
+          "params": [
+            "pdf_file_path",
+            "company_name",
+            "live_data",
+            "user_thesis"
+          ],
+          "returnType": "InvestmentBankingReport",
+          "exported": true,
+          "lineCount": 48
+        },
+        {
+          "name": "answer_finance_question",
+          "params": [
+            "message",
+            "context"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "requests",
+          "specifiers": [
+            "requests"
+          ]
+        },
+        {
+          "source": "warnings",
+          "specifiers": [
+            "warnings"
+          ]
+        },
+        {
+          "source": "tenacity",
+          "specifiers": [
+            "retry",
+            "stop_after_attempt",
+            "wait_exponential",
+            "retry_if_exception_type"
+          ]
+        },
+        {
+          "source": "google",
+          "specifiers": [
+            "genai"
+          ]
+        },
+        {
+          "source": "google.genai",
+          "specifiers": [
+            "types"
+          ]
+        },
+        {
+          "source": "google.genai.errors",
+          "specifiers": [
+            "APIError"
+          ]
+        },
+        {
+          "source": "app.core.config",
+          "specifiers": [
+            "settings"
+          ]
+        },
+        {
+          "source": "app.schemas.report",
+          "specifiers": [
+            "EquityResearchReport",
+            "InvestmentBankingReport"
+          ]
+        },
+        {
+          "source": "duckduckgo_search",
+          "specifiers": [
+            "DDGS"
+          ]
+        }
+      ],
+      "exports": [
+        "retry_on_gemini_unavailable",
+        "fetch_financial_ratios",
+        "fetch_web_news",
+        "search_market_data",
+        "generate_equity_report",
+        "generate_ib_report",
+        "answer_finance_question"
+      ],
+      "totalLines": 315,
+      "hasStructuralAnalysis": true
+    },
+    "requirements.txt": {
+      "filePath": "requirements.txt",
+      "contentHash": "2d96b4f6ae642c3672cf3a428b7a1488bd7ef4e01cd9bb0afd1cca98ded4a522",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "static/css/style.css": {
+      "filePath": "static/css/style.css",
+      "contentHash": "32ea473e144bd667fd9f8833e942d98e840be2f9c14faf5aab7f7dc575e3937a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 409,
+      "hasStructuralAnalysis": false
+    },
+    "static/js/app.js": {
+      "filePath": "static/js/app.js",
+      "contentHash": "dcac4c722147c8905d36ee766ce5742cbd077e613183d96397eacbb0d7598d81",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 520,
+      "hasStructuralAnalysis": true
+    },
+    "templates/index.html": {
+      "filePath": "templates/index.html",
+      "contentHash": "b8ad685a09b0238e96adf35eeeffc054a215e44473f298c70e8d19488491105f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 291,
+      "hasStructuralAnalysis": false
+    },
+    "test_search.py": {
+      "filePath": "test_search.py",
+      "contentHash": "149893733160c6e7b846eee5242d6ac6135a7101d39968eb6ce55b4e9732591a",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "app.services.gemini_service",
+          "specifiers": [
+            "search_market_data"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

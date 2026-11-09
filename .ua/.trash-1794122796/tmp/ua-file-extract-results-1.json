@@ -1,0 +1,1049 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "app/api/routes.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 98,
+      "nonEmptyLines": 85,
+      "functions": [
+        {
+          "name": "get_quick_news",
+          "startLine": 15,
+          "endLine": 43,
+          "params": [
+            "company_name"
+          ]
+        },
+        {
+          "name": "analyze_company",
+          "startLine": 46,
+          "endLine": 89,
+          "params": [
+            "company_name",
+            "ticker_symbol",
+            "user_thesis",
+            "report_type",
+            "pdf_file"
+          ]
+        },
+        {
+          "name": "chat_endpoint",
+          "startLine": 92,
+          "endLine": 98,
+          "params": [
+            "request"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "get_quick_news",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "analyze_company",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "chat_endpoint",
+          "line": 91,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "get_quick_news",
+          "callee": "Query",
+          "lineNumber": 15
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "DDGS",
+          "lineNumber": 22
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "list",
+          "lineNumber": 25
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "ddgs.text",
+          "lineNumber": 25
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "results.append",
+          "lineNumber": 28
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "item.get",
+          "lineNumber": 29
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "item.get",
+          "lineNumber": 30
+        },
+        {
+          "caller": "get_quick_news",
+          "callee": "item.get",
+          "lineNumber": 31
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "Form",
+          "lineNumber": 47
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "Form",
+          "lineNumber": 48
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "Form",
+          "lineNumber": 49
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "Form",
+          "lineNumber": 50
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "File",
+          "lineNumber": 51
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "pdf_file.filename.lower().endswith",
+          "lineNumber": 57
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "pdf_file.filename.lower",
+          "lineNumber": 57
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "HTTPException",
+          "lineNumber": 58
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "os.path.join",
+          "lineNumber": 60
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "open",
+          "lineNumber": 62
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "shutil.copyfileobj",
+          "lineNumber": 63
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "search_market_data",
+          "lineNumber": 65
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "generate_ib_report",
+          "lineNumber": 68
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "generate_equity_report",
+          "lineNumber": 75
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "HTTPException",
+          "lineNumber": 85
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "str",
+          "lineNumber": 85
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "os.path.exists",
+          "lineNumber": 88
+        },
+        {
+          "caller": "analyze_company",
+          "callee": "os.remove",
+          "lineNumber": 89
+        },
+        {
+          "caller": "chat_endpoint",
+          "callee": "answer_finance_question",
+          "lineNumber": 95
+        },
+        {
+          "caller": "chat_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 98
+        },
+        {
+          "caller": "chat_endpoint",
+          "callee": "str",
+          "lineNumber": 98
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "app/schemas/report.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 141,
+      "nonEmptyLines": 113,
+      "classes": [
+        {
+          "name": "SignatureScores",
+          "startLine": 7,
+          "endLine": 12,
+          "methods": [],
+          "properties": [
+            "earnings_quality_score",
+            "earnings_quality_rationale",
+            "management_execution_score",
+            "management_execution_rationale",
+            "governance_risk_premium"
+          ]
+        },
+        {
+          "name": "InvestmentVerdict",
+          "startLine": 17,
+          "endLine": 25,
+          "methods": [],
+          "properties": [
+            "rating",
+            "current_market_price",
+            "target_price",
+            "upside_downside",
+            "investment_horizon",
+            "key_thesis",
+            "primary_risk",
+            "implied_growth_expectation"
+          ]
+        },
+        {
+          "name": "SegmentEconomics",
+          "startLine": 27,
+          "endLine": 31,
+          "methods": [],
+          "properties": [
+            "segment_name",
+            "revenue_contribution",
+            "pbit_margin",
+            "profit_contribution"
+          ]
+        },
+        {
+          "name": "UnitEconomics",
+          "startLine": 33,
+          "endLine": 36,
+          "methods": [],
+          "properties": [
+            "kpi_name",
+            "current_value",
+            "analysis_insight"
+          ]
+        },
+        {
+          "name": "MoatScorecard",
+          "startLine": 38,
+          "endLine": 41,
+          "methods": [],
+          "properties": [
+            "category",
+            "score",
+            "evidence"
+          ]
+        },
+        {
+          "name": "SOTPValuation",
+          "startLine": 43,
+          "endLine": 46,
+          "methods": [],
+          "properties": [
+            "segment",
+            "applied_multiple",
+            "implied_value"
+          ]
+        },
+        {
+          "name": "ExpectationVsReality",
+          "startLine": 48,
+          "endLine": 52,
+          "methods": [],
+          "properties": [
+            "metric",
+            "expectation",
+            "actual",
+            "surprise"
+          ]
+        },
+        {
+          "name": "ScenarioAnalysis",
+          "startLine": 54,
+          "endLine": 57,
+          "methods": [],
+          "properties": [
+            "scenario_name",
+            "assumptions",
+            "target_price"
+          ]
+        },
+        {
+          "name": "CatalystCalendar",
+          "startLine": 59,
+          "endLine": 62,
+          "methods": [],
+          "properties": [
+            "timeframe",
+            "catalyst_event",
+            "impact"
+          ]
+        },
+        {
+          "name": "EquityResearchReport",
+          "startLine": 64,
+          "endLine": 80,
+          "methods": [],
+          "properties": [
+            "company_name",
+            "ticker_symbol",
+            "investment_verdict",
+            "signature_scores",
+            "segment_economics",
+            "unit_economics_kpis",
+            "economic_moat",
+            "sotp_valuation",
+            "expectation_vs_reality",
+            "scenario_analysis",
+            "catalyst_calendar",
+            "policy_and_governance_risk"
+          ]
+        },
+        {
+          "name": "StrategicAlternative",
+          "startLine": 86,
+          "endLine": 89,
+          "methods": [],
+          "properties": [
+            "alternative_type",
+            "feasibility",
+            "rationale"
+          ]
+        },
+        {
+          "name": "HypotheticalTransaction",
+          "startLine": 91,
+          "endLine": 95,
+          "methods": [],
+          "properties": [
+            "target_asset",
+            "buyer_archetype",
+            "proposed_ownership",
+            "strategic_rationale"
+          ]
+        },
+        {
+          "name": "SourcesAndUses",
+          "startLine": 97,
+          "endLine": 99,
+          "methods": [],
+          "properties": [
+            "uses_of_funds",
+            "sources_of_funds"
+          ]
+        },
+        {
+          "name": "SynergyBridge",
+          "startLine": 101,
+          "endLine": 104,
+          "methods": [],
+          "properties": [
+            "revenue_synergies",
+            "cost_synergies",
+            "integration_costs"
+          ]
+        },
+        {
+          "name": "DealReturns",
+          "startLine": 106,
+          "endLine": 108,
+          "methods": [],
+          "properties": [
+            "accretion_dilution",
+            "irr_and_payback"
+          ]
+        },
+        {
+          "name": "RegulatoryExecutionMap",
+          "startLine": 110,
+          "endLine": 112,
+          "methods": [],
+          "properties": [
+            "step",
+            "description"
+          ]
+        },
+        {
+          "name": "CapitalAllocationAnalysis",
+          "startLine": 114,
+          "endLine": 115,
+          "methods": [],
+          "properties": [
+            "excess_cash_strategy"
+          ]
+        },
+        {
+          "name": "InvestmentBankingReport",
+          "startLine": 117,
+          "endLine": 134,
+          "methods": [],
+          "properties": [
+            "company_name",
+            "ticker_symbol",
+            "strategic_situation_overview",
+            "capital_structure_metrics",
+            "signature_scores",
+            "capital_allocation",
+            "strategic_alternatives",
+            "hypothetical_transaction",
+            "sources_and_uses",
+            "synergy_analysis",
+            "deal_returns",
+            "regulatory_execution_map",
+            "strategic_advisory_verdict"
+          ]
+        },
+        {
+          "name": "ChatRequest",
+          "startLine": 139,
+          "endLine": 141,
+          "methods": [],
+          "properties": [
+            "message",
+            "context"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "SignatureScores",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "InvestmentVerdict",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "SegmentEconomics",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "UnitEconomics",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "MoatScorecard",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "SOTPValuation",
+          "line": 43,
+          "isDefault": false
+        },
+        {
+          "name": "ExpectationVsReality",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "ScenarioAnalysis",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "CatalystCalendar",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "EquityResearchReport",
+          "line": 64,
+          "isDefault": false
+        },
+        {
+          "name": "StrategicAlternative",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "HypotheticalTransaction",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "SourcesAndUses",
+          "line": 97,
+          "isDefault": false
+        },
+        {
+          "name": "SynergyBridge",
+          "line": 101,
+          "isDefault": false
+        },
+        {
+          "name": "DealReturns",
+          "line": 106,
+          "isDefault": false
+        },
+        {
+          "name": "RegulatoryExecutionMap",
+          "line": 110,
+          "isDefault": false
+        },
+        {
+          "name": "CapitalAllocationAnalysis",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "InvestmentBankingReport",
+          "line": 117,
+          "isDefault": false
+        },
+        {
+          "name": "ChatRequest",
+          "line": 139,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 19,
+        "functionCount": 0,
+        "classCount": 19
+      }
+    },
+    {
+      "path": "app/services/gemini_service.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 315,
+      "nonEmptyLines": 264,
+      "functions": [
+        {
+          "name": "retry_on_gemini_unavailable",
+          "startLine": 20,
+          "endLine": 27,
+          "params": []
+        },
+        {
+          "name": "fetch_financial_ratios",
+          "startLine": 29,
+          "endLine": 147,
+          "params": [
+            "ticker_symbol"
+          ]
+        },
+        {
+          "name": "fetch_web_news",
+          "startLine": 149,
+          "endLine": 166,
+          "params": [
+            "company_name"
+          ]
+        },
+        {
+          "name": "search_market_data",
+          "startLine": 169,
+          "endLine": 193,
+          "params": [
+            "company_name",
+            "ticker_symbol"
+          ]
+        },
+        {
+          "name": "generate_equity_report",
+          "startLine": 196,
+          "endLine": 246,
+          "params": [
+            "pdf_file_path",
+            "company_name",
+            "live_data",
+            "user_thesis"
+          ]
+        },
+        {
+          "name": "generate_ib_report",
+          "startLine": 249,
+          "endLine": 296,
+          "params": [
+            "pdf_file_path",
+            "company_name",
+            "live_data",
+            "user_thesis"
+          ]
+        },
+        {
+          "name": "answer_finance_question",
+          "startLine": 298,
+          "endLine": 315,
+          "params": [
+            "message",
+            "context"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "retry_on_gemini_unavailable",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "fetch_financial_ratios",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "fetch_web_news",
+          "line": 149,
+          "isDefault": false
+        },
+        {
+          "name": "search_market_data",
+          "line": 168,
+          "isDefault": false
+        },
+        {
+          "name": "generate_equity_report",
+          "line": 195,
+          "isDefault": false
+        },
+        {
+          "name": "generate_ib_report",
+          "line": 248,
+          "isDefault": false
+        },
+        {
+          "name": "answer_finance_question",
+          "line": 298,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "retry_on_gemini_unavailable",
+          "callee": "retry",
+          "lineNumber": 21
+        },
+        {
+          "caller": "retry_on_gemini_unavailable",
+          "callee": "stop_after_attempt",
+          "lineNumber": 23
+        },
+        {
+          "caller": "retry_on_gemini_unavailable",
+          "callee": "wait_exponential",
+          "lineNumber": 24
+        },
+        {
+          "caller": "retry_on_gemini_unavailable",
+          "callee": "retry_if_exception_type",
+          "lineNumber": 25
+        },
+        {
+          "caller": "retry_on_gemini_unavailable",
+          "callee": "print",
+          "lineNumber": 26
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get(f\"{base_url}/profile/{ticker_symbol}?apikey={FMP_API_KEY}\").json",
+          "lineNumber": 38
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get",
+          "lineNumber": 38
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get(f\"{base_url}/key-metrics-ttm/{ticker_symbol}?apikey={FMP_API_KEY}\").json",
+          "lineNumber": 44
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get",
+          "lineNumber": 44
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get(f\"{base_url}/balance-sheet-statement/{ticker_symbol}?limit=1&apikey={FMP_API_KEY}\").json",
+          "lineNumber": 48
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get",
+          "lineNumber": 48
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get(f\"{base_url}/income-statement/{ticker_symbol}?limit=1&apikey={FMP_API_KEY}\").json",
+          "lineNumber": 52
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get",
+          "lineNumber": 52
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get(f\"{base_url}/historical-price-full/{ticker_symbol}?timeseries=260&apikey={FMP_API_KEY}\").json",
+          "lineNumber": 56
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "requests.get",
+          "lineNumber": 56
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "hist_resp.get",
+          "lineNumber": 57
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "ticker_symbol.upper().endswith",
+          "lineNumber": 59
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "ticker_symbol.upper",
+          "lineNumber": 59
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "profile.get",
+          "lineNumber": 62
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "profile.get",
+          "lineNumber": 63
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 74
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 74
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 75
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 75
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 76
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 76
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 77
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 77
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "inc.get",
+          "lineNumber": 79
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "inc.get",
+          "lineNumber": 79
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "inc.get",
+          "lineNumber": 80
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "inc.get",
+          "lineNumber": 80
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "bs.get",
+          "lineNumber": 82
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "bs.get",
+          "lineNumber": 83
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 84
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "metrics.get",
+          "lineNumber": 95
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "len",
+          "lineNumber": 105
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "float",
+          "lineNumber": 106
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "hist_data[0].get",
+          "lineNumber": 106
+        },
+        {
+          "caller": "calc_perf",
+          "callee": "min",
+          "lineNumber": 109
+        },
+        {
+          "caller": "calc_perf",
+          "callee": "len",
+          "lineNumber": 109
+        },
+        {
+          "caller": "calc_perf",
+          "callee": "float",
+          "lineNumber": 111
+        },
+        {
+          "caller": "calc_perf",
+          "callee": "hist_data[actual_days].get",
+          "lineNumber": 111
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "calc_perf",
+          "lineNumber": 119
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "calc_perf",
+          "lineNumber": 120
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "calc_perf",
+          "lineNumber": 121
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "calc_perf",
+          "lineNumber": 122
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "calc_perf",
+          "lineNumber": 123
+        },
+        {
+          "caller": "fetch_financial_ratios",
+          "callee": "calc_perf",
+          "lineNumber": 124
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "DDGS",
+          "lineNumber": 152
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "list",
+          "lineNumber": 160
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "ddgs.text",
+          "lineNumber": 160
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "aggregated_results.append",
+          "lineNumber": 162
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "r.get",
+          "lineNumber": 162
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "r.get",
+          "lineNumber": 162
+        },
+        {
+          "caller": "fetch_web_news",
+          "callee": "\"\\\\n\\\\n\".join",
+          "lineNumber": 164
+        },
+        {
+          "caller": "search_market_data",
+          "callee": "fetch_financial_ratios",
+          "lineNumber": 170
+        },
+        {
+          "caller": "search_market_data",
+          "callee": "fetch_web_news",
+          "lineNumber": 171
+        },
+        {
+          "caller": "search_market_data",
+          "callee": "client.models.generate_content",
+          "lineNumber": 188
+        },
+        {
+          "caller": "search_market_data",
+          "callee": "types.GenerateContentConfig",
+          "lineNumber": 191
+        },
+        {
+          "caller": "generate_equity_report",
+          "callee": "client.files.upload",
+          "lineNumber": 197
+        },
+        {
+          "caller": "generate_equity_report",
+          "callee": "client.models.generate_content",
+          "lineNumber": 235
+        },
+        {
+          "caller": "generate_equity_report",
+          "callee": "types.GenerateContentConfig",
+          "lineNumber": 238
+        },
+        {
+          "caller": "generate_equity_report",
+          "callee": "client.files.delete",
+          "lineNumber": 246
+        },
+        {
+          "caller": "generate_ib_report",
+          "callee": "client.files.upload",
+          "lineNumber": 250
+        },
+        {
+          "caller": "generate_ib_report",
+          "callee": "client.models.generate_content",
+          "lineNumber": 285
+        },
+        {
+          "caller": "generate_ib_report",
+          "callee": "types.GenerateContentConfig",
+          "lineNumber": 288
+        },
+        {
+          "caller": "generate_ib_report",
+          "callee": "client.files.delete",
+          "lineNumber": 296
+        },
+        {
+          "caller": "answer_finance_question",
+          "callee": "client.models.generate_content",
+          "lineNumber": 310
+        },
+        {
+          "caller": "answer_finance_question",
+          "callee": "types.GenerateContentConfig",
+          "lineNumber": 313
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 7,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "test_search.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 10,
+      "nonEmptyLines": 7,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

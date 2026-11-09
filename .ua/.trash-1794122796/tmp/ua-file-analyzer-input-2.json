@@ -1,0 +1,98 @@
+{
+    "projectRoot":  "D:\\finance_ai_projec",
+    "batchFiles":  [
+                       {
+                           "path":  "app/api/__init__.py",
+                           "language":  "python",
+                           "sizeLines":  0,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/core/__init__.py",
+                           "language":  "python",
+                           "sizeLines":  0,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/core/config.py",
+                           "language":  "python",
+                           "sizeLines":  20,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/main.py",
+                           "language":  "python",
+                           "sizeLines":  40,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/schemas/__init__.py",
+                           "language":  "python",
+                           "sizeLines":  0,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "app/services/__init__.py",
+                           "language":  "python",
+                           "sizeLines":  0,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "requirements.txt",
+                           "language":  "txt",
+                           "sizeLines":  9,
+                           "fileCategory":  "docs"
+                       },
+                       {
+                           "path":  "static/css/style.css",
+                           "language":  "css",
+                           "sizeLines":  408,
+                           "fileCategory":  "markup"
+                       },
+                       {
+                           "path":  "static/js/app.js",
+                           "language":  "javascript",
+                           "sizeLines":  519,
+                           "fileCategory":  "code"
+                       },
+                       {
+                           "path":  "templates/index.html",
+                           "language":  "html",
+                           "sizeLines":  290,
+                           "fileCategory":  "markup"
+                       }
+                   ],
+    "batchImportData":  {
+                            "app/api/__init__.py":  [
+
+                                                    ],
+                            "app/core/__init__.py":  [
+
+                                                     ],
+                            "app/core/config.py":  [
+
+                                                   ],
+                            "app/main.py":  [
+                                                "app/api/routes.py",
+                                                "app/core/config.py"
+                                            ],
+                            "app/schemas/__init__.py":  [
+
+                                                        ],
+                            "app/services/__init__.py":  [
+
+                                                         ],
+                            "requirements.txt":  [
+
+                                                 ],
+                            "static/css/style.css":  [
+
+                                                     ],
+                            "static/js/app.js":  [
+
+                                                 ],
+                            "templates/index.html":  [
+
+                                                     ]
+                        }
+}

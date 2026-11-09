@@ -3,6 +3,7 @@ import shutil
 from typing import Optional, Union, List
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Query
 from app.schemas.report import EquityResearchReport, InvestmentBankingReport, ChatRequest
+from app.services import gemini_service
 from app.services.gemini_service import search_market_data, generate_equity_report, generate_ib_report, answer_finance_question
 from duckduckgo_search import DDGS
 
@@ -42,52 +43,39 @@ async def get_quick_news(company_name: str = Query(..., description="Company nam
             ]
         }
 
-@router.post("/analyze", response_model=Union[EquityResearchReport, InvestmentBankingReport])
+@router.post("/analyze")
 async def analyze_company(
-    company_name: str = Form(..., description="Full name of the company, e.g., IRCTC"),
-    ticker_symbol: str = Form(..., description="Ticker symbol, e.g., IRCTC.NS"),
-    user_thesis: Optional[str] = Form(None, description="Optional investment thesis or context to weight"),
-    report_type: str = Form("equity_research", description="Type of report: equity_research or investment_banking"),
-    pdf_file: UploadFile = File(..., description="Annual Report PDF file")
+    company_name: str = Form(...),
+    ticker_symbol: str = Form(...),
+    user_thesis: str = Form(""),
+    report_type: str = Form(...),
+    pdf_file: UploadFile = File(...)
 ):
-    """
-    Receives company info, optional thesis, report type, and an annual report PDF.
-    Runs live web search grounding and outputs the selected report framework.
-    """
-    if not pdf_file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-    
-    temp_file_path = os.path.join(UPLOAD_DIR, pdf_file.filename)
+    # 1. Save the uploaded PDF temporarily
+    file_location = f"temp_{pdf_file.filename}"
+    with open(file_location, "wb+") as file_object:
+        file_object.write(pdf_file.file.read())
+
     try:
-        with open(temp_file_path, "wb") as buffer:
-            shutil.copyfileobj(pdf_file.file, buffer)
-        
-        live_data = search_market_data(company_name, ticker_symbol)
-        
-        if report_type == "investment_banking":
-            report = generate_ib_report(
-                pdf_file_path=temp_file_path,
-                company_name=company_name,
-                live_data=live_data,
-                user_thesis=user_thesis or ""
-            )
+        # 2. Fetch live data AND the new raw math numbers from FMP
+        live_data, raw_data = gemini_service.search_market_data(company_name, ticker_symbol)
+
+        # 3. Route to the correct Python/AI engine
+        if report_type == "equity_research":
+            # Pass the raw_data into the equity report so Python can do the math
+            report = gemini_service.generate_equity_report(file_location, company_name, live_data, raw_data, user_thesis)
         else:
-            report = generate_equity_report(
-                pdf_file_path=temp_file_path,
-                company_name=company_name,
-                live_data=live_data,
-                user_thesis=user_thesis or ""
-            )
-            
+            # IB report doesn't need the equity raw_data math yet
+            report = gemini_service.generate_ib_report(file_location, company_name, live_data, user_thesis)
+        
         return report
         
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
-        
     finally:
-        if os.path.exists(temp_file_path):
-            os.remove(temp_file_path)
+        # 4. Clean up the server storage
+        if os.path.exists(file_location):
+            os.remove(file_location)
 
+            
 @router.post("/chat")
 async def chat_endpoint(request: ChatRequest):
     """Receives a chat message and current screen context, returns Gemini's answer."""

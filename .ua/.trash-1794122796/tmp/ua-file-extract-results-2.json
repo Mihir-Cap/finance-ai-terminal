@@ -1,0 +1,765 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 7,
+  "filesSkipped": [
+    "requirements.txt",
+    "static/css/style.css",
+    "templates/index.html"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 7,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "app/api/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 0,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "app/core/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 0,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "app/core/config.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 17,
+      "classes": [
+        {
+          "name": "Settings",
+          "startLine": 7,
+          "endLine": 19,
+          "methods": [
+            "validate"
+          ],
+          "properties": [
+            "GEMINI_API_KEY",
+            "FMP_API_KEY",
+            "APP_NAME",
+            "DEBUG"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Settings",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "validate",
+          "callee": "ValueError",
+          "lineNumber": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "app/main.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 41,
+      "nonEmptyLines": 35,
+      "functions": [
+        {
+          "name": "serve_dashboard",
+          "startLine": 34,
+          "endLine": 41,
+          "params": [
+            "request"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "serve_dashboard",
+          "line": 33,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "serve_dashboard",
+          "callee": "templates.TemplateResponse",
+          "lineNumber": 37
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "app/schemas/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 0,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "app/services/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 0,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "static/js/app.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 519,
+      "nonEmptyLines": 454,
+      "callGraph": [
+        {
+          "caller": "switchView",
+          "callee": "document.querySelectorAll(\".screen-view\").forEach",
+          "lineNumber": 31
+        },
+        {
+          "caller": "switchView",
+          "callee": "document.querySelectorAll",
+          "lineNumber": 31
+        },
+        {
+          "caller": "switchView",
+          "callee": "view.classList.remove",
+          "lineNumber": 32
+        },
+        {
+          "caller": "switchView",
+          "callee": "targetView.classList.add",
+          "lineNumber": 34
+        },
+        {
+          "caller": "setReportType",
+          "callee": "toggleEquity.classList.add",
+          "lineNumber": 48
+        },
+        {
+          "caller": "setReportType",
+          "callee": "toggleIB.classList.remove",
+          "lineNumber": 49
+        },
+        {
+          "caller": "setReportType",
+          "callee": "toggleIB.classList.add",
+          "lineNumber": 51
+        },
+        {
+          "caller": "setReportType",
+          "callee": "toggleEquity.classList.remove",
+          "lineNumber": 52
+        },
+        {
+          "caller": "setProgress",
+          "callee": "Math.floor",
+          "lineNumber": 77
+        },
+        {
+          "caller": "countUpNumber",
+          "callee": "document.getElementById",
+          "lineNumber": 81
+        },
+        {
+          "caller": "countUpNumber",
+          "callee": "parseFloat",
+          "lineNumber": 83
+        },
+        {
+          "caller": "countUpNumber",
+          "callee": "isNaN",
+          "lineNumber": 84
+        },
+        {
+          "caller": "countUpNumber",
+          "callee": "performance.now",
+          "lineNumber": 90
+        },
+        {
+          "caller": "updateCount",
+          "callee": "Math.min",
+          "lineNumber": 93
+        },
+        {
+          "caller": "updateCount",
+          "callee": "Math.pow",
+          "lineNumber": 94
+        },
+        {
+          "caller": "updateCount",
+          "callee": "Math.round",
+          "lineNumber": 95
+        },
+        {
+          "caller": "updateCount",
+          "callee": "requestAnimationFrame",
+          "lineNumber": 96
+        },
+        {
+          "caller": "countUpNumber",
+          "callee": "requestAnimationFrame",
+          "lineNumber": 99
+        },
+        {
+          "caller": "startLiveNewsStream",
+          "callee": "fetch",
+          "lineNumber": 123
+        },
+        {
+          "caller": "startLiveNewsStream",
+          "callee": "encodeURIComponent",
+          "lineNumber": 124
+        },
+        {
+          "caller": "startLiveNewsStream",
+          "callee": "res.json",
+          "lineNumber": 127
+        },
+        {
+          "caller": "startLiveNewsStream",
+          "callee": "data.news.map",
+          "lineNumber": 129
+        },
+        {
+          "caller": "startLiveNewsStream",
+          "callee": "n.snippet.slice",
+          "lineNumber": 132
+        },
+        {
+          "caller": "showNextNews",
+          "callee": "liveNewsContainer.querySelector",
+          "lineNumber": 142
+        },
+        {
+          "caller": "showNextNews",
+          "callee": "newsItem.classList.remove",
+          "lineNumber": 143
+        },
+        {
+          "caller": "showNextNews",
+          "callee": "setTimeout",
+          "lineNumber": 145
+        },
+        {
+          "caller": "showNextNews",
+          "callee": "newsItem.classList.add",
+          "lineNumber": 149
+        },
+        {
+          "caller": "startLiveNewsStream",
+          "callee": "setInterval",
+          "lineNumber": 153
+        },
+        {
+          "caller": "startLoadingSimulation",
+          "callee": "setProgress",
+          "lineNumber": 158
+        },
+        {
+          "caller": "startLoadingSimulation",
+          "callee": "setInterval",
+          "lineNumber": 159
+        },
+        {
+          "caller": "startLoadingSimulation",
+          "callee": "Math.random",
+          "lineNumber": 161
+        },
+        {
+          "caller": "startLoadingSimulation",
+          "callee": "setProgress",
+          "lineNumber": 162
+        },
+        {
+          "caller": "stopLoadingSimulation",
+          "callee": "clearInterval",
+          "lineNumber": 168
+        },
+        {
+          "caller": "stopLoadingSimulation",
+          "callee": "clearInterval",
+          "lineNumber": 169
+        },
+        {
+          "caller": "stopLoadingSimulation",
+          "callee": "setProgress",
+          "lineNumber": 170
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "text.toLowerCase",
+          "lineNumber": 212
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "lower.includes",
+          "lineNumber": 214
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "lower.includes",
+          "lineNumber": 215
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "lower.includes",
+          "lineNumber": 216
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "lower.includes",
+          "lineNumber": 220
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "lower.includes",
+          "lineNumber": 221
+        },
+        {
+          "caller": "colorizeText",
+          "callee": "lower.includes",
+          "lineNumber": 222
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 230
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 232
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 234
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 239
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 240
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 248
+        },
+        {
+          "caller": "renderReport",
+          "callee": "colorizeText",
+          "lineNumber": 248
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 251
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 253
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 255
+        },
+        {
+          "caller": "renderReport",
+          "callee": "colorizeText",
+          "lineNumber": 255
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 258
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 260
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 262
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 264
+        },
+        {
+          "caller": "renderReport",
+          "callee": "countUpNumber",
+          "lineNumber": 269
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 270
+        },
+        {
+          "caller": "renderReport",
+          "callee": "countUpNumber",
+          "lineNumber": 272
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 273
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 275
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 279
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.segment_economics || []).forEach",
+          "lineNumber": 281
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 285
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.unit_economics_kpis || []).forEach",
+          "lineNumber": 287
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 292
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.economic_moat || []).forEach",
+          "lineNumber": 294
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 298
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.sotp_valuation || []).forEach",
+          "lineNumber": 300
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 305
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.expectation_vs_reality || []).forEach",
+          "lineNumber": 307
+        },
+        {
+          "caller": "renderReport",
+          "callee": "colorizeText",
+          "lineNumber": 308
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 312
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.scenario_analysis || []).forEach",
+          "lineNumber": 314
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 318
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.catalyst_calendar || []).forEach",
+          "lineNumber": 320
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 324
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 331
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 333
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 337
+        },
+        {
+          "caller": "renderReport",
+          "callee": "countUpNumber",
+          "lineNumber": 341
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 342
+        },
+        {
+          "caller": "renderReport",
+          "callee": "countUpNumber",
+          "lineNumber": 344
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 345
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 349
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 351
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 353
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 355
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 359
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(\r\n        su.uses_of_funds || []\r\n      ).join",
+          "lineNumber": 359
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 362
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(\r\n        su.sources_of_funds || []\r\n      ).join",
+          "lineNumber": 362
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 367
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 369
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 371
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 375
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 377
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 380
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.strategic_alternatives || []).forEach",
+          "lineNumber": 382
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.querySelector",
+          "lineNumber": 386
+        },
+        {
+          "caller": "renderReport",
+          "callee": "(report.regulatory_execution_map || []).forEach",
+          "lineNumber": 388
+        },
+        {
+          "caller": "renderReport",
+          "callee": "document.getElementById",
+          "lineNumber": 392
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "chatInput.value.trim",
+          "lineNumber": 476
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "addMessage",
+          "lineNumber": 479
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "addMessage",
+          "lineNumber": 481
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "document.getElementById",
+          "lineNumber": 484
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "viewReport.classList.contains",
+          "lineNumber": 485
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "fetch",
+          "lineNumber": 490
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "JSON.stringify",
+          "lineNumber": 493
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "response.json",
+          "lineNumber": 495
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "document.getElementById",
+          "lineNumber": 496
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "marked.parse",
+          "lineNumber": 496
+        },
+        {
+          "caller": "sendChatMessage",
+          "callee": "document.getElementById",
+          "lineNumber": 500
+        },
+        {
+          "caller": "addMessage",
+          "callee": "Math.random().toString(36).substr",
+          "lineNumber": 510
+        },
+        {
+          "caller": "addMessage",
+          "callee": "Math.random().toString",
+          "lineNumber": 510
+        },
+        {
+          "caller": "addMessage",
+          "callee": "Math.random",
+          "lineNumber": 510
+        },
+        {
+          "caller": "addMessage",
+          "callee": "document.createElement",
+          "lineNumber": 511
+        },
+        {
+          "caller": "addMessage",
+          "callee": "chatMessages.appendChild",
+          "lineNumber": 515
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

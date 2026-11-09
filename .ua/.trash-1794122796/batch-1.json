@@ -1,0 +1,1062 @@
+{
+  "nodes": [
+    {
+      "id": "file:app/api/routes.py",
+      "type": "file",
+      "name": "routes.py",
+      "filePath": "app/api/routes.py",
+      "summary": "Defines FastAPI endpoints for quick company news, PDF-backed equity or investment-banking analysis, and contextual finance chat. The handlers delegate market research and report generation to the Gemini service.",
+      "tags": [
+        "api-handler",
+        "fastapi",
+        "routing",
+        "financial-analysis"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/schemas/report.py",
+      "type": "file",
+      "name": "report.py",
+      "filePath": "app/schemas/report.py",
+      "summary": "Defines Pydantic response models for institutional equity research, M&A advisory, shared scorecards, and chat requests. These schemas structure the data returned by the AI reporting workflows.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "data-model",
+        "financial-research"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/services/gemini_service.py",
+      "type": "file",
+      "name": "gemini_service.py",
+      "filePath": "app/services/gemini_service.py",
+      "summary": "Integrates live financial and web data retrieval with Gemini prompts to produce market intelligence, structured equity and investment-banking reports, and finance answers. It also centralizes retry handling for AI service failures.",
+      "tags": [
+        "service",
+        "ai-integration",
+        "market-data",
+        "financial-research",
+        "report-generation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:test_search.py",
+      "type": "file",
+      "name": "test_search.py",
+      "filePath": "test_search.py",
+      "summary": "Small manual smoke-test script that queries live market intelligence for IRCTC and prints the returned data.",
+      "tags": [
+        "test",
+        "smoke-test",
+        "market-data",
+        "script"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/api/routes.py:get_quick_news",
+      "type": "function",
+      "name": "get_quick_news",
+      "filePath": "app/api/routes.py",
+      "lineRange": [
+        15,
+        43
+      ],
+      "summary": "Fetches live business-news snippets for a company through DuckDuckGo and returns a compact response, with fallback headlines if the search fails.",
+      "tags": [
+        "api-handler",
+        "news-search",
+        "async",
+        "fallback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/api/routes.py:analyze_company",
+      "type": "function",
+      "name": "analyze_company",
+      "filePath": "app/api/routes.py",
+      "lineRange": [
+        46,
+        89
+      ],
+      "summary": "Validates and temporarily stores an uploaded PDF, gathers live market data, and dispatches to the selected equity-research or investment-banking report generator. It removes the temporary upload after processing.",
+      "tags": [
+        "api-handler",
+        "pdf-processing",
+        "report-generation",
+        "market-data"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/api/routes.py:chat_endpoint",
+      "type": "function",
+      "name": "chat_endpoint",
+      "filePath": "app/api/routes.py",
+      "lineRange": [
+        92,
+        98
+      ],
+      "summary": "Answers a finance chat request using the submitted message and screen context, returning a response or an HTTP error.",
+      "tags": [
+        "api-handler",
+        "chat",
+        "finance-assistant"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:SignatureScores",
+      "type": "class",
+      "name": "SignatureScores",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        7,
+        12
+      ],
+      "summary": "Models earnings quality, management execution, and governance risk assessments used across both report frameworks.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "scorecard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:InvestmentVerdict",
+      "type": "class",
+      "name": "InvestmentVerdict",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        17,
+        25
+      ],
+      "summary": "Structures the recommendation, pricing, investment horizon, thesis, primary risk, and market-implied growth expectation for an equity report.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "equity-research"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:SegmentEconomics",
+      "type": "class",
+      "name": "SegmentEconomics",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        27,
+        31
+      ],
+      "summary": "Represents a business segment's revenue contribution, PBIT margin, and share of total profit.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "segment-analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:UnitEconomics",
+      "type": "class",
+      "name": "UnitEconomics",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        33,
+        36
+      ],
+      "summary": "Captures an operating KPI, its current value, and its financial interpretation.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "unit-economics"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:MoatScorecard",
+      "type": "class",
+      "name": "MoatScorecard",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        38,
+        41
+      ],
+      "summary": "Records a competitive-moat category, score, and supporting evidence.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "scorecard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:SOTPValuation",
+      "type": "class",
+      "name": "SOTPValuation",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        43,
+        46
+      ],
+      "summary": "Represents a sum-of-the-parts valuation component with its applied multiple and implied value.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "valuation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:ExpectationVsReality",
+      "type": "class",
+      "name": "ExpectationVsReality",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        48,
+        52
+      ],
+      "summary": "Compares market or management expectations with reported results and classifies the surprise.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "earnings-analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:ScenarioAnalysis",
+      "type": "class",
+      "name": "ScenarioAnalysis",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        54,
+        57
+      ],
+      "summary": "Defines a bull, base, or bear case through operating assumptions and a corresponding target price.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "scenario-analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:CatalystCalendar",
+      "type": "class",
+      "name": "CatalystCalendar",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        59,
+        62
+      ],
+      "summary": "Describes a catalyst, its timing, and expected effect for the investment case.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "catalyst-tracking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:EquityResearchReport",
+      "type": "class",
+      "name": "EquityResearchReport",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        64,
+        80
+      ],
+      "summary": "Combines the verdict and scorecards with segment and unit economics, moat analysis, SOTP valuation, scenarios, catalysts, and policy risk into an equity-research response.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "equity-research",
+        "report-schema"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:app/schemas/report.py:StrategicAlternative",
+      "type": "class",
+      "name": "StrategicAlternative",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        86,
+        89
+      ],
+      "summary": "Models a strategic transaction alternative with its feasibility and rationale.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "ma-analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:HypotheticalTransaction",
+      "type": "class",
+      "name": "HypotheticalTransaction",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        91,
+        95
+      ],
+      "summary": "Describes a proposed transaction perimeter, buyer archetype, ownership structure, and strategic rationale.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "transaction-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:SourcesAndUses",
+      "type": "class",
+      "name": "SourcesAndUses",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        97,
+        99
+      ],
+      "summary": "Lists the funding uses and sources for a proposed transaction.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "transaction-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:SynergyBridge",
+      "type": "class",
+      "name": "SynergyBridge",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        101,
+        104
+      ],
+      "summary": "Captures expected revenue synergies, cost synergies, and integration costs for a deal.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "ma-analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:DealReturns",
+      "type": "class",
+      "name": "DealReturns",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        106,
+        108
+      ],
+      "summary": "Summarizes transaction accretion or dilution and estimated returns or payback.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "transaction-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:RegulatoryExecutionMap",
+      "type": "class",
+      "name": "RegulatoryExecutionMap",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        110,
+        112
+      ],
+      "summary": "Represents a regulatory or execution milestone and the required action at that step.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "regulatory-analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:CapitalAllocationAnalysis",
+      "type": "class",
+      "name": "CapitalAllocationAnalysis",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        114,
+        115
+      ],
+      "summary": "Evaluates the proposed deployment strategy for excess cash.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "capital-allocation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/schemas/report.py:InvestmentBankingReport",
+      "type": "class",
+      "name": "InvestmentBankingReport",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        117,
+        134
+      ],
+      "summary": "Combines the strategic situation and capital structure with alternatives, a hypothetical transaction, funding, synergies, returns, regulatory steps, and an advisory verdict.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "investment-banking",
+        "report-schema"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:app/schemas/report.py:ChatRequest",
+      "type": "class",
+      "name": "ChatRequest",
+      "filePath": "app/schemas/report.py",
+      "lineRange": [
+        139,
+        141
+      ],
+      "summary": "Defines the finance-chat input as a message with optional report or screen context.",
+      "tags": [
+        "type-definition",
+        "pydantic",
+        "chat-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:retry_on_gemini_unavailable",
+      "type": "function",
+      "name": "retry_on_gemini_unavailable",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        20,
+        27
+      ],
+      "summary": "Builds a Tenacity retry policy for Gemini calls, retrying API and general exceptions with capped exponential backoff and re-raising on exhaustion.",
+      "tags": [
+        "service",
+        "retry",
+        "resilience"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:fetch_financial_ratios",
+      "type": "function",
+      "name": "fetch_financial_ratios",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        29,
+        147
+      ],
+      "summary": "Fetches company profile, valuation ratios, balance-sheet and income-statement data, and historical prices from Financial Modeling Prep, then formats the metrics and performance history. Returns an explanatory fallback string if retrieval or formatting fails.",
+      "tags": [
+        "service",
+        "financial-data",
+        "market-data",
+        "api-integration"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:fetch_web_news",
+      "type": "function",
+      "name": "fetch_web_news",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        149,
+        166
+      ],
+      "summary": "Searches for company earnings, policy, and segment disclosures and joins the resulting snippets into a text context, with an error fallback.",
+      "tags": [
+        "service",
+        "news-search",
+        "web-research"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:search_market_data",
+      "type": "function",
+      "name": "search_market_data",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        169,
+        193
+      ],
+      "summary": "Combines fetched financial ratios and web disclosures in a Gemini prompt, then returns synthesized valuation, operating, and catalyst information.",
+      "tags": [
+        "service",
+        "market-data",
+        "ai-integration",
+        "research-synthesis"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:generate_equity_report",
+      "type": "function",
+      "name": "generate_equity_report",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        196,
+        246
+      ],
+      "summary": "Uploads an annual-report PDF and asks Gemini for a schema-constrained institutional equity analysis grounded in the live data and user thesis. Deletes the uploaded document in a finally block.",
+      "tags": [
+        "service",
+        "report-generation",
+        "equity-research",
+        "ai-integration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:generate_ib_report",
+      "type": "function",
+      "name": "generate_ib_report",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        249,
+        296
+      ],
+      "summary": "Uploads an annual-report PDF and asks Gemini for a schema-constrained strategic advisory and transaction analysis grounded in live data and the user's mandate. Deletes the uploaded document in a finally block.",
+      "tags": [
+        "service",
+        "report-generation",
+        "investment-banking",
+        "ai-integration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/services/gemini_service.py:answer_finance_question",
+      "type": "function",
+      "name": "answer_finance_question",
+      "filePath": "app/services/gemini_service.py",
+      "lineRange": [
+        298,
+        315
+      ],
+      "summary": "Builds a prompt from a finance question and optional terminal context, then returns Gemini's professional response.",
+      "tags": [
+        "service",
+        "chat",
+        "ai-integration",
+        "finance-assistant"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:app/api/routes.py",
+      "target": "function:app/api/routes.py:get_quick_news",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "function:app/api/routes.py:get_quick_news",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "function:app/api/routes.py:analyze_company",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "function:app/api/routes.py:analyze_company",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "function:app/api/routes.py:chat_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "function:app/api/routes.py:chat_endpoint",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SignatureScores",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SignatureScores",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:InvestmentVerdict",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:InvestmentVerdict",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SegmentEconomics",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SegmentEconomics",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:UnitEconomics",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:UnitEconomics",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:MoatScorecard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:MoatScorecard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SOTPValuation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SOTPValuation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:ExpectationVsReality",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:ExpectationVsReality",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:ScenarioAnalysis",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:ScenarioAnalysis",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:CatalystCalendar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:CatalystCalendar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:EquityResearchReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:EquityResearchReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:StrategicAlternative",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:StrategicAlternative",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:HypotheticalTransaction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:HypotheticalTransaction",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SourcesAndUses",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SourcesAndUses",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SynergyBridge",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:SynergyBridge",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:DealReturns",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:DealReturns",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:RegulatoryExecutionMap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:RegulatoryExecutionMap",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:CapitalAllocationAnalysis",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:CapitalAllocationAnalysis",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:InvestmentBankingReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:InvestmentBankingReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:ChatRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/schemas/report.py",
+      "target": "class:app/schemas/report.py:ChatRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:retry_on_gemini_unavailable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:retry_on_gemini_unavailable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:fetch_financial_ratios",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:fetch_financial_ratios",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:fetch_web_news",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:fetch_web_news",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:search_market_data",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:search_market_data",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:generate_equity_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:generate_equity_report",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:generate_ib_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:generate_ib_report",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:answer_finance_question",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "function:app/services/gemini_service.py:answer_finance_question",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "file:app/schemas/report.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/api/routes.py",
+      "target": "file:app/services/gemini_service.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "file:app/core/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "file:app/schemas/report.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:test_search.py",
+      "target": "file:app/services/gemini_service.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:app/api/routes.py:analyze_company",
+      "target": "function:app/services/gemini_service.py:search_market_data",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/api/routes.py:analyze_company",
+      "target": "function:app/services/gemini_service.py:generate_ib_report",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/api/routes.py:analyze_company",
+      "target": "function:app/services/gemini_service.py:generate_equity_report",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/api/routes.py:chat_endpoint",
+      "target": "function:app/services/gemini_service.py:answer_finance_question",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/services/gemini_service.py:search_market_data",
+      "target": "function:app/services/gemini_service.py:fetch_financial_ratios",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/services/gemini_service.py:search_market_data",
+      "target": "function:app/services/gemini_service.py:fetch_web_news",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:test_search.py",
+      "target": "function:app/services/gemini_service.py:search_market_data",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/services/gemini_service.py",
+      "target": "file:test_search.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

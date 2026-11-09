@@ -1,0 +1,109 @@
+{
+  "scriptCompleted": true,
+  "contentDigest": "e456d3867aabad02dd587304367699b21060cc5a1b4cacfddad2cb1ec6479c83",
+  "files": [
+    {
+      "path": "app/api/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/api/routes.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/core/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/core/config.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/main.py",
+      "language": "python",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/schemas/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/schemas/report.py",
+      "language": "python",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/services/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "app/services/gemini_service.py",
+      "language": "python",
+      "sizeLines": 314,
+      "fileCategory": "code"
+    },
+    {
+      "path": "requirements.txt",
+      "language": "txt",
+      "sizeLines": 9,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "static/css/style.css",
+      "language": "css",
+      "sizeLines": 408,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "static/js/app.js",
+      "language": "javascript",
+      "sizeLines": 519,
+      "fileCategory": "code"
+    },
+    {
+      "path": "templates/index.html",
+      "language": "html",
+      "sizeLines": 290,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "test_search.py",
+      "language": "python",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    }
+  ],
+  "totalFiles": 14,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "small",
+  "failures": [],
+  "stats": {
+    "filesScanned": 14,
+    "byCategory": {
+      "code": 11,
+      "docs": 1,
+      "markup": 2
+    },
+    "byLanguage": {
+      "python": 10,
+      "txt": 1,
+      "css": 1,
+      "javascript": 1,
+      "html": 1
+    }
+  }
+}

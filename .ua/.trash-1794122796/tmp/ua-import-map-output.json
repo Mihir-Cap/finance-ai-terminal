@@ -1,0 +1,36 @@
+{
+  "scriptCompleted": true,
+  "stats": {
+    "filesScanned": 14,
+    "filesWithImports": 4,
+    "totalEdges": 7
+  },
+  "failures": [],
+  "importMap": {
+    "app/api/__init__.py": [],
+    "app/api/routes.py": [
+      "app/schemas/report.py",
+      "app/services/gemini_service.py"
+    ],
+    "app/core/__init__.py": [],
+    "app/core/config.py": [],
+    "app/main.py": [
+      "app/api/routes.py",
+      "app/core/config.py"
+    ],
+    "app/schemas/__init__.py": [],
+    "app/schemas/report.py": [],
+    "app/services/__init__.py": [],
+    "app/services/gemini_service.py": [
+      "app/core/config.py",
+      "app/schemas/report.py"
+    ],
+    "requirements.txt": [],
+    "static/css/style.css": [],
+    "static/js/app.js": [],
+    "templates/index.html": [],
+    "test_search.py": [
+      "app/services/gemini_service.py"
+    ]
+  }
+}

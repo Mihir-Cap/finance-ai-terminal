@@ -1,0 +1,20 @@
+{
+    "projectRoot":  "D:\\finance_ai_projec",
+    "filePaths":  [
+                      "app/api/__init__.py",
+                      "app/api/routes.py",
+                      "app/core/__init__.py",
+                      "app/core/config.py",
+                      "app/main.py",
+                      "app/schemas/__init__.py",
+                      "app/schemas/report.py",
+                      "app/services/__init__.py",
+                      "app/services/gemini_service.py",
+                      "requirements.txt",
+                      "static/css/style.css",
+                      "static/js/app.js",
+                      "templates/index.html",
+                      "test_search.py"
+                  ],
+    "gitCommitHash":  "6fce6342a8a194d8fba8878213450f859e669e63"
+}

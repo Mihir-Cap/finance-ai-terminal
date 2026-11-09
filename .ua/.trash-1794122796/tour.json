@@ -1,0 +1,75 @@
+[
+    {
+        "order":  1,
+        "title":  "Application Bootstrap",
+        "description":  "The entry point in file:app/main.py wires the FastAPI application together, validates critical secrets, mounts static assets, and exposes the dashboard template. Building on the project overview, this file shows how the app starts up and where the browser UI is attached before any finance workflow runs. It is the natural starting place because it defines the runtime skeleton the rest of the system plugs into.",
+        "nodeIds":  [
+                        "file:app/main.py",
+                        "function:app/main.py:serve_dashboard"
+                    ]
+    },
+    {
+        "order":  2,
+        "title":  "Configuration Guardrails",
+        "description":  "The Settings class in file:app/core/config.py centralizes environment configuration and startup validation for the platform, including GEMINI and FMP API keys. It matters because the application cannot run safely without a configured AI provider, which makes this layer the gatekeeper for all later service calls. This step sits directly behind the startup file, so the runtime knows whether the rest of the research pipeline can operate.",
+        "nodeIds":  [
+                        "file:app/core/config.py",
+                        "class:app/core/config.py:Settings"
+                    ]
+    },
+    {
+        "order":  3,
+        "title":  "API Surface",
+        "description":  "The route layer in file:app/api/routes.py turns user requests into finance workflows: quick news fetches, PDF analysis, and chat responses. These handlers are the primary customer-facing entry points, and they show how the app delegates heavy work to the Gemini-backed service layer rather than trying to perform research inline. Following the configuration step, this piece explains how requests are accepted and dispatched into the application.",
+        "nodeIds":  [
+                        "file:app/api/routes.py",
+                        "function:app/api/routes.py:get_quick_news",
+                        "function:app/api/routes.py:analyze_company",
+                        "function:app/api/routes.py:chat_endpoint"
+                    ]
+    },
+    {
+        "order":  4,
+        "title":  "Market Intelligence Engine",
+        "description":  "The service layer in file:app/services/gemini_service.py combines live market data, web research, and Gemini prompting to generate research and investment-banking output. It builds directly on the API handlers: those routes gather a company and PDF, then this service enriches the submission with financial ratios, news context, and structured prompts. The retry decorator around the Gemini calls is a strong design choice because external AI services can fail transiently during live analysis.",
+        "nodeIds":  [
+                        "file:app/services/gemini_service.py",
+                        "function:app/services/gemini_service.py:retry_on_gemini_unavailable",
+                        "function:app/services/gemini_service.py:search_market_data",
+                        "function:app/services/gemini_service.py:answer_finance_question"
+                    ],
+        "languageLesson":  "Python decorators wrap a function with reusable behavior; here the retry decorator adds automatic retries for transient Gemini outages without cluttering the core analysis code. This pattern keeps the business logic readable while centralizing resilience logic in one place."
+    },
+    {
+        "order":  5,
+        "title":  "Typed Report Contracts",
+        "description":  "The schema file file:app/schemas/report.py defines the data structures that shape every finance report, from equity summaries to M\u0026A advisory outputs. These Pydantic models are the contract between the service-generated analysis and the API response, which is why they matter so much to both validation and downstream rendering. The step connects the AI service work to the frontend by making the output predictable and structured rather than ad hoc text.",
+        "nodeIds":  [
+                        "file:app/schemas/report.py",
+                        "class:app/schemas/report.py:EquityResearchReport",
+                        "class:app/schemas/report.py:InvestmentBankingReport",
+                        "class:app/schemas/report.py:ChatRequest"
+                    ]
+    },
+    {
+        "order":  6,
+        "title":  "Dashboard Experience",
+        "description":  "The browser experience begins in file:templates/index.html and is driven by file:static/js/app.js, which handles form submission, loading states, live news rotation, and report rendering. It sits on top of the API and schema layers, turning structured report data into a polished equity-research or investment-banking dashboard for the end user. This is where the product feels human-facing: the user uploads a PDF, sees market activity flash by, and eventually receives a presentation-ready output.",
+        "nodeIds":  [
+                        "file:templates/index.html",
+                        "file:static/js/app.js",
+                        "function:static/js/app.js:startLiveNewsStream",
+                        "function:static/js/app.js:renderReport",
+                        "file:static/css/style.css"
+                    ]
+    },
+    {
+        "order":  7,
+        "title":  "Operational Dependencies and Checks",
+        "description":  "The project-level dependency list in document:requirements.txt and the smoke test in file:test_search.py show how the platform is run and validated outside the live UI flow. Together they provide the operational context the earlier architectural steps do not: what Python packages are needed, and how a quick market-query check verifies that the research stack is alive. This final step closes the loop by connecting runtime setup, execution, and verification into one simple story.",
+        "nodeIds":  [
+                        "document:requirements.txt",
+                        "file:test_search.py"
+                    ]
+    }
+]
