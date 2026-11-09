@@ -32,6 +32,14 @@ def extract_float(text) -> float:
     match = re.search(r'[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?', str(text).replace(',', ''))
     return float(match.group()) if match else 0.0
 
+# --- SILENT CRASH PROTECTOR ---
+def safe_float(val, default=0.0) -> float:
+    try:
+        if val is None: return default
+        return float(val)
+    except (ValueError, TypeError):
+        return default
+
 # --- 1. STRICT CURRENCY & MATH ENGINE ---
 def validate_and_compute_equity(report: EquityResearchReport, raw_data: dict) -> EquityResearchReport:
     cmp = raw_data.get("cmp", 0.0)
@@ -39,34 +47,38 @@ def validate_and_compute_equity(report: EquityResearchReport, raw_data: dict) ->
     net_debt = raw_data.get("net_debt", 0.0)
     is_indian = raw_data.get("is_indian", False)
     
-    # 1. Calculate the SOTP Enterprise Value safely
+    gemini_cmp_str = str(report.investment_verdict.current_market_price)
+    if "₹" in gemini_cmp_str or "Rs" in gemini_cmp_str:
+        is_indian = True
+        
+    if cmp == 0.0:
+        cmp = extract_float(gemini_cmp_str)
+        
+    # 1. Calculate SOTP Enterprise Value
     sotp_ev = 0.0
     for item in report.sotp_valuation:
         val = extract_float(item.implied_value)
-        
-        # Scale Auto-Correction: If Gemini gives a tiny number (e.g., 500) for a massive company, scale it up.
+        # Scale Auto-Correction (e.g. Gemini writes 500 instead of 5,000,000,000)
         if val > 0 and val < 1000000:
             val = val * (10000000 if is_indian else 1000000000)
-            
         sotp_ev += val
         
-    # Fallback to FMP API Enterprise Value if AI extraction completely fails
     if sotp_ev == 0.0:
         sotp_ev = raw_data.get("ev", 0.0)
 
-    # 2. Compute Core Equity Math
+    # 2. Core Equity Math
     equity_val = sotp_ev - net_debt
     conglomerate_discount = 0.04
     
-    # 3. Share Count Guardrail (Prevents astronomical target prices)
+    # 3. Mathematical Guardrail
     if shares == 0.0 or shares == 1.0:
         report.investment_verdict.rating = "N/A"
         report.investment_verdict.target_price = "N/A"
         report.investment_verdict.upside_downside = "--"
-        report.investment_verdict.implied_growth_expectation = "Unable to calculate exact Target Price: Missing valid outstanding share count from market data."
+        report.investment_verdict.implied_growth_expectation = "Unable to calculate exact Target Price: Missing valid outstanding share count from market data. Ensure FMP API is returning data."
         return report
 
-    # 4. Final Math
+    # 4. Target & Rating Execution
     fair_value_ps = equity_val / shares
     target = fair_value_ps * (1 - conglomerate_discount)
     
@@ -129,17 +141,22 @@ def fetch_financial_ratios(ticker_symbol: str) -> tuple[str, dict]:
         try:
             fx_resp = requests.get(f"{base_url}/quote/USDINR?apikey={FMP_API_KEY}").json()
             if fx_resp and isinstance(fx_resp, list) and len(fx_resp) > 0:
-                usd_inr_rate = float(fx_resp[0].get("price", 84.0))
+                usd_inr_rate = safe_float(fx_resp[0].get("price", 84.0), 84.0)
         except Exception:
             pass
 
-        # 2. Ticker Auto-Correction (Prevents API Failures)
+        # 2. Ticker Auto-Correction
         profile_resp = requests.get(f"{base_url}/profile/{ticker_symbol}?apikey={FMP_API_KEY}").json()
         if (not profile_resp or "Error" in profile_resp) and not ticker_symbol.endswith(('.NS', '.BO', '.US')):
             ticker_symbol = f"{ticker_symbol}.NS"
             profile_resp = requests.get(f"{base_url}/profile/{ticker_symbol}?apikey={FMP_API_KEY}").json()
             
         profile = profile_resp[0] if isinstance(profile_resp, list) and len(profile_resp) > 0 else {}
+        
+        # NEW: Fetch Real-Time Quote Endpoint for Tier 1 Accuracy
+        quote_resp = requests.get(f"{base_url}/quote/{ticker_symbol}?apikey={FMP_API_KEY}").json()
+        quote = quote_resp[0] if isinstance(quote_resp, list) and len(quote_resp) > 0 else {}
+        
         metrics_resp = requests.get(f"{base_url}/key-metrics-ttm/{ticker_symbol}?apikey={FMP_API_KEY}").json()
         metrics = metrics_resp[0] if isinstance(metrics_resp, list) and len(metrics_resp) > 0 else {}
         bs_resp = requests.get(f"{base_url}/balance-sheet-statement/{ticker_symbol}?limit=1&apikey={FMP_API_KEY}").json()
@@ -147,14 +164,30 @@ def fetch_financial_ratios(ticker_symbol: str) -> tuple[str, dict]:
         inc_resp = requests.get(f"{base_url}/income-statement/{ticker_symbol}?limit=1&apikey={FMP_API_KEY}").json()
         inc = inc_resp[0] if isinstance(inc_resp, list) and len(inc_resp) > 0 else {}
         
-        # 3. Currency Extraction
         currency = profile.get("currency", "")
         is_indian_stock = ticker_symbol.upper().endswith(('.NS', '.BO'))
         
-        current_price = float(profile.get('price', 0.0))
-        market_cap_val = float(profile.get('mktCap', 0.0))
-        total_debt_val = float(bs.get('totalDebt', 0.0))
-        total_cash_val = float(bs.get('cashAndCashEquivalents', 0.0))
+        # 3. TIERED EXTRACTION (No Web Scraping Required)
+        current_price = safe_float(quote.get('price', profile.get('price')))
+        
+        # Tier 1: Live Quote Data
+        market_cap_val = safe_float(quote.get('marketCap', profile.get('mktCap')))
+        shares_out = safe_float(quote.get('sharesOutstanding'))
+        
+        # Tier 2: Triangulate from Market Cap & Price
+        if shares_out == 0.0 and current_price > 0 and market_cap_val > 0:
+            shares_out = market_cap_val / current_price
+            
+        # Tier 3: Fallback to Audited Income Statement (Safest Backup)
+        if shares_out == 0.0:
+            shares_out = safe_float(inc.get('weightedAverageShsOutDil', inc.get('weightedAverageShsOut')))
+            
+        # Recalculate Live Market Cap if it was missing but we now have shares
+        if market_cap_val == 0.0 and shares_out > 0 and current_price > 0:
+            market_cap_val = shares_out * current_price
+
+        total_debt_val = safe_float(bs.get('totalDebt'))
+        total_cash_val = safe_float(bs.get('cashAndCashEquivalents'))
 
         # 4. Strict Live Forex Conversion Guardrail
         if is_indian_stock and currency == "USD":
@@ -170,7 +203,6 @@ def fetch_financial_ratios(ticker_symbol: str) -> tuple[str, dict]:
 
         net_debt = total_debt_val - total_cash_val
         ev_val = market_cap_val + net_debt
-        shares_out = float(market_cap_val / current_price) if current_price > 0 else 0.0
         
         raw_data = {
             "cmp": current_price,
