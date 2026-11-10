@@ -8,7 +8,7 @@ from google.genai import types
 from google.genai.errors import APIError
 from app.core.config import settings
 from app.schemas.report import EquityResearchReport, InvestmentBankingReport
-from ddgs import DDGS  # Swapped to new package name
+from ddgs import DDGS  # type: ignore # Swapped to new package name
 
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
 FMP_API_KEY = settings.FMP_API_KEY
