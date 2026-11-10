@@ -435,3 +435,12 @@ input[type="text"]:focus {
         text-shadow: none !important;
     }
 }
+
+/* Forces a hard page break exactly where we place it in HTML */
+    .pdf-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+        height: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+    }
