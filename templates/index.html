@@ -123,7 +123,7 @@
                             <div class="metric-box"><span>Rating</span><strong id="eqRating" class="text-glow">--</strong></div>
                             <div class="metric-box"><span>CMP</span><strong id="eqCMP">--</strong></div>
                             <div class="metric-box"><span>Target Price</span><strong id="eqTarget">--</strong></div>
-                            <div class="metric-box"><span>Upside</span><strong id="eqUpside" class="text-glow">--</strong></div>
+                            <div class="metric-box"><span id="eqUpsideLabel">Upside</span><strong id="eqUpside" class="text-glow">--</strong></div>
                         </div>
 
                         <div class="text-block glass-input">
@@ -169,9 +169,10 @@
                         </table>
 
                         <!-- 5. Expectation vs Reality -->
-                        <h3 class="section-title">Earnings Expectation vs. Reality</h3>
-                        <table class="minimal-table" id="expectationTable">
-                            <thead><tr><th>Metric</th><th>Expectation</th><th>Actual Reported</th><th>Surprise</th></tr></thead>
+                        <h3 class="section-title">Actual vs. Prior Year (YoY Performance)</h3>
+                        <table class="minimal-table prevent-split" id="actualVsPriorTable">
+                            <thead>
+                                <tr><th>Metric</th><th>Prior Year</th><th>Actual (Current)</th><th>YoY Change</th></tr></thead>
                             <tbody></tbody>
                         </table>
 
@@ -184,7 +185,7 @@
 
                         <h3 class="section-title">Catalyst Calendar</h3>
                         <table class="minimal-table" id="catalystTable">
-                            <thead><tr><th>Timeframe</th><th>Catalyst Event</th><th>Expected Impact</th></tr></thead>
+                            <thead><tr><th>Timeframe</th><th>Catalyst Event (Source Page)</th><th>Expected Impact</th></tr></thead>
                             <tbody></tbody>
                         </table>
                         

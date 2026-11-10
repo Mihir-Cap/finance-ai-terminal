@@ -380,30 +380,58 @@ input[type="text"]:focus {
 }
 
 @media print {
-    /* 1. Hide everything that is NOT the report (e.g., chatbox, inputs, buttons) */
-    .input-pipeline, .chat-assistant, button, .navbar, .loading-hud {
-        display: none !important;
+    /* 1. Hide interactive UI elements */
+    .chat-toggle-btn, .chat-window, button, .screen-view:not(#viewReport) { 
+        display: none !important; 
+    }
+    
+    /* 2. Remove the dark theme for a crisp white-paper layout */
+    body, .app-container, .report-wrapper, .glass-panel, .glass-input { 
+        background: white !important; 
+        color: black !important; 
+        box-shadow: none !important; 
+        border: none !important;
     }
 
-    /* 2. Remove the dark UI for a crisp, ink-friendly white-paper layout */
-    body, .report-container, .module-container {
-        background: white !important;
-        color: black !important;
-        box-shadow: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
+    /* 3. Fluid Margins & Page Setup (leaves room for footer) */
+    @page { 
+        margin: 18mm 14mm 22mm 14mm; 
     }
 
-    /* 3. THE MAGIC FIX: Force a clean new page before every new module */
+    /* 4. Remove forced empty pages (Allows fluid packing) */
     .module-section {
-        break-before: page !important;
-        page-break-before: always !important;
+        break-before: auto !important;
+        page-break-before: auto !important;
         margin-top: 20px !important;
+        margin-bottom: 20px !important;
     }
 
-    /* 4. Prevent data tables or text blocks from being sliced in half across pages */
-    .prevent-split {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+    /* 5. Smart Breaking: Never slice rows, cards, or KPIs in half */
+    tr, .metric-box, .text-block, .data-grid, .prevent-split { 
+        break-inside: avoid !important; 
+        page-break-inside: avoid !important; 
+    }
+
+    /* 6. Keep headings tightly glued to their content */
+    h2, h3, .section-title { 
+        break-after: avoid !important; 
+        page-break-after: avoid !important; 
+        margin-bottom: 10px !important;
+    }
+
+    /* 7. Table logic: allow tables to span pages, but repeat headers on new pages */
+    table { 
+        break-inside: auto !important; 
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+    thead { 
+        display: table-header-group !important; 
+    }
+
+    /* 8. Text colors for print */
+    .text-glow, .text-muted, .accent-text {
+        color: black !important;
+        text-shadow: none !important;
     }
 }

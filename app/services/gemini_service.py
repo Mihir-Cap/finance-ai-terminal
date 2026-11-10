@@ -298,6 +298,7 @@ def generate_equity_report(pdf_file_path: str, company_name: str, live_data: str
     1. For SOTP Valuation `implied_value`, output EXACT RAW UNFORMATTED NUMBERS (e.g. 50000000000). Do NOT use Currency Symbols.
     2. Do NOT compute the final Target Price. Leave it blank or 0.
     3. SOTP TABLE RULES: ONLY include Operating Segments in the SOTP table (using EV/EBITDA or EV/Sales). DO NOT add "Net Cash", "Investments", or "Net Debt" rows to the SOTP table. Python will dynamically subtract Net Debt to bridge to Equity Value.
+    4. ACTUAL VS PRIOR YEAR: You MUST return exactly 5 rows in the `actual_vs_prior_year` array: "Revenue", "EBITDA", "PAT", "EPS", and "Net Debt/EBITDA". If a metric is missing from the PDF, output "N/A" for its values. DO NOT RETURN AN EMPTY ARRAY.
     
     --- VERIFIED LIVE METRICS & RECENT DISCLOSURES ---
     {live_data}

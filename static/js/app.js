@@ -252,9 +252,21 @@ document.addEventListener("DOMContentLoaded", () => {
         verdict.current_market_price || "--";
       document.getElementById("eqTarget").textContent =
         verdict.target_price || "--";
+
       document.getElementById("eqUpside").innerHTML = colorizeText(
         verdict.upside_downside,
       );
+
+      // NEW: Swap the label between Upside/Downside based on the negative sign
+      const upsideLabel = document.getElementById("eqUpsideLabel");
+      if (upsideLabel && verdict.upside_downside) {
+        if (String(verdict.upside_downside).includes("-")) {
+          upsideLabel.innerText = "DOWNSIDE";
+        } else {
+          upsideLabel.innerText = "UPSIDE";
+        }
+      }
+
       document.getElementById("eqHorizon").textContent =
         verdict.investment_horizon || "--";
       document.getElementById("eqThesis").textContent =
@@ -263,7 +275,6 @@ document.addEventListener("DOMContentLoaded", () => {
         verdict.primary_risk || "--";
       document.getElementById("eqImpliedGrowth").textContent =
         verdict.implied_growth_expectation || "--";
-
       // 2. Scores
       const scores = report.signature_scores || {};
       countUpNumber("eqScore", scores.earnings_quality_score);
@@ -301,12 +312,25 @@ document.addEventListener("DOMContentLoaded", () => {
         sotpTable.innerHTML += `<tr><td><strong>${s.segment}</strong></td><td>${s.applied_multiple}</td><td style="font-weight:bold;">${s.implied_value}</td></tr>`;
       });
 
-      // 5. Expectation vs Reality
-      const expTable = document.querySelector("#expectationTable tbody");
-      expTable.innerHTML = "";
-      (report.expectation_vs_reality || []).forEach((ex) => {
-        expTable.innerHTML += `<tr><td><strong>${ex.metric}</strong></td><td>${ex.expectation}</td><td>${ex.actual}</td><td>${colorizeText(ex.surprise)}</td></tr>`;
-      });
+      // 5. Actual vs Prior Year
+      const actualTable = document.querySelector("#actualVsPriorTable tbody");
+      if (actualTable) {
+        actualTable.innerHTML = "";
+        const actualData = report.actual_vs_prior_year || [];
+
+        if (actualData.length === 0) {
+          actualTable.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Data not explicitly found in report</td></tr>`;
+        } else {
+          actualData.forEach((row) => {
+            actualTable.innerHTML += `<tr>
+                    <td><strong>${row.metric || "--"}</strong></td>
+                    <td>${row.prior_year || "--"}</td>
+                    <td>${row.actual_current || "--"}</td>
+                    <td>${colorizeText(row.yoy_change_pct || "--")}</td>
+                </tr>`;
+          });
+        }
+      }
 
       // 6. Scenarios & Catalysts
       const scenTable = document.querySelector("#scenarioTable tbody");
@@ -318,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const catTable = document.querySelector("#catalystTable tbody");
       catTable.innerHTML = "";
       (report.catalyst_calendar || []).forEach((cat) => {
-        catTable.innerHTML += `<tr><td style="color:#00d4ff; font-weight:600;">${cat.timeframe}</td><td>${cat.catalyst_event}</td><td>${cat.impact}</td></tr>`;
+        catTable.innerHTML += `<tr><td style="color:#00d4ff; font-weight:600;">${cat.timeframe}</td><td>${cat.catalyst_event} <span style="color:var(--text-muted); font-size: 0.8rem;">(pg. ${cat.page_reference})</span></td><td>${cat.impact}</td></tr>`;
       });
 
       document.getElementById("eqPolicyRisk").textContent =
