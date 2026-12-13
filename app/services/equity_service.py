@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
+from app.services.llm_client import generate_structured
 
 from app.schemas.common import ReturnPeriod
 from app.schemas.equity_summary import EquitySummaryReport
@@ -194,10 +195,11 @@ STRICT RULES:
     uploaded_pdf = _upload_pdf_and_wait(cached_pdf_path)
     try:
         payload: EquityStep1Payload = generate_structured(
-            contents=[prompt, uploaded_pdf],
-            schema=EquityStep1Payload,
-            temperature=0.1,
-        )
+        contents=prompt,
+        schema=EquityStep1Payload,
+        tier="heavy",
+        pdf_path=cached_pdf_path,
+    )
     finally:
         _safe_delete_remote_file(uploaded_pdf)
 
