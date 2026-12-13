@@ -25,21 +25,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let newsInterval = null;
   let progressInterval = null;
+  let isLoadingActive = false;
 
   // --- 2. VIEW SWITCHING ---
   function switchView(targetView) {
     document.querySelectorAll(".screen-view").forEach((view) => {
       view.classList.remove("active");
     });
-    targetView.classList.add("active");
+    if (targetView) targetView.classList.add("active");
   }
 
-  btnNewAnalysis.addEventListener("click", () => {
-    form.reset();
-    fileNameDisplay.textContent = "Attach PDF Filing Here";
-    fileNameDisplay.style.color = "var(--text-muted)";
-    switchView(viewInput);
-  });
+  if (btnNewAnalysis) {
+    btnNewAnalysis.addEventListener("click", () => {
+      form.reset();
+      setReportType("equity_research");
+      fileNameDisplay.textContent = "Attach PDF Filing Here";
+      fileNameDisplay.style.color = "var(--text-muted)";
+      switchView(viewInput);
+    });
+  }
 
   // --- 3. INPUT HANDLERS ---
   function setReportType(type) {
@@ -53,25 +57,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  toggleEquity.addEventListener("click", () =>
-    setReportType("equity_research"),
-  );
-  toggleIB.addEventListener("click", () => setReportType("investment_banking"));
+  if (toggleEquity) {
+    toggleEquity.addEventListener("click", () =>
+      setReportType("equity_research"),
+    );
+  }
+  if (toggleIB) {
+    toggleIB.addEventListener("click", () =>
+      setReportType("investment_banking"),
+    );
+  }
 
-  pdfFileInput.addEventListener("change", (e) => {
-    if (e.target.files.length > 0) {
-      fileNameDisplay.textContent = e.target.files[0].name;
-      fileNameDisplay.style.color = "#ffffff";
-    }
-  });
+  if (pdfFileInput) {
+    pdfFileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        fileNameDisplay.textContent = e.target.files[0].name;
+        fileNameDisplay.style.color = "#ffffff";
+      }
+    });
+  }
 
-  // --- 4. ANIMATIONS & PROGRESS ---
-  const radius = progressRing.r.baseVal.value;
+  // --- 4. ANIMATIONS, PROGRESS & CONCISE TERMINAL NEWS WIRE ---
+  const radius = progressRing ? progressRing.r.baseVal.value : 60;
   const circumference = radius * 2 * Math.PI;
-  progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
-  progressRing.style.strokeDashoffset = circumference;
+  if (progressRing) {
+    progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
+    progressRing.style.strokeDashoffset = circumference;
+  }
 
   function setProgress(percent) {
+    if (!progressRing || !progressText) return;
     const offset = circumference - (percent / 100) * circumference;
     progressRing.style.strokeDashoffset = offset;
     progressText.textContent = `${Math.floor(percent)}%`;
@@ -86,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    let start = 0;
+    const start = 0;
     const startTime = performance.now();
     function updateCount(currentTime) {
       const elapsed = currentTime - startTime;
@@ -100,60 +115,77 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function startLiveNewsStream(companyName) {
+    if (newsInterval) clearInterval(newsInterval);
+
     let newsList = [
       {
-        source: "SYSTEM INITIALIZATION",
-        headline: `Parsing regulatory disclosures for ${companyName}...`,
+        source: "SYSTEM · FILING ENGINE",
+        headline: `Parsing audited financial statements and segment disclosures for ${companyName}.`,
       },
       {
-        source: "MODELING ENGINE",
-        headline: `Running Reverse DCF & Implied Growth benchmarks...`,
+        source: "SYSTEM · VALUATION MODEL",
+        headline: `Computing deterministic valuation multiples, cash flow bridges, and risk benchmarks.`,
       },
       {
-        source: "DATA EXTRACTION",
-        headline: `Extracting segmental PBIT margins and unit economics from filing...`,
-      },
-      {
-        source: "SYNTHESIS",
-        headline: `Building Strategic Advisory & Scenario Models...`,
+        source: "SYSTEM · TERMINAL WIRE",
+        headline: `Fetching and distilling recent market developments for ${companyName}.`,
       },
     ];
+
+    let currentIndex = 0;
+
+    function showNextNews() {
+      if (!isLoadingActive || !newsList.length) return;
+      const newsItem = liveNewsContainer
+        ? liveNewsContainer.querySelector(".news-item")
+        : null;
+      if (!newsItem) return;
+      newsItem.classList.remove("active");
+
+      setTimeout(() => {
+        if (!isLoadingActive) return;
+        const currentItem = newsList[currentIndex % newsList.length];
+        if (newsSourceText) newsSourceText.textContent = currentItem.source;
+        if (newsHeadlineText)
+          newsHeadlineText.textContent = currentItem.headline;
+        newsItem.classList.add("active");
+        currentIndex = (currentIndex + 1) % newsList.length;
+      }, 350);
+    }
+
+    // Show clean system status immediately while fast wire synthesizes (~1-2s)
+    showNextNews();
+    newsInterval = setInterval(showNextNews, 4500);
 
     try {
       const res = await fetch(
         `/api/quick-news?company_name=${encodeURIComponent(companyName)}`,
       );
-      if (res.ok) {
+      if (res.ok && isLoadingActive) {
         const data = await res.json();
         if (data.news && data.news.length > 0) {
-          newsList = data.news.map((n) => ({
-            source: "LIVE MARKET WIRE",
-            headline:
-              n.title + (n.snippet ? ` — ${n.snippet.slice(0, 90)}...` : ""),
-          }));
+          newsList = data.news.map((n) => {
+            const metaParts = [n.tag || "MARKET WIRE", n.source, n.date].filter(
+              Boolean,
+            );
+            return {
+              source: metaParts.join(" · ").toUpperCase(),
+              headline: n.fact || n.title || "",
+            };
+          });
+          currentIndex = 0;
+          clearInterval(newsInterval);
+          showNextNews();
+          newsInterval = setInterval(showNextNews, 4500);
         }
       }
-    } catch (e) {
-      /* Fallback */
+    } catch (_) {
+      /* Keep clean default stream */
     }
-
-    let currentIndex = 0;
-    function showNextNews() {
-      const newsItem = liveNewsContainer.querySelector(".news-item");
-      newsItem.classList.remove("active");
-
-      setTimeout(() => {
-        const currentItem = newsList[currentIndex];
-        newsSourceText.textContent = currentItem.source;
-        newsHeadlineText.textContent = currentItem.headline;
-        newsItem.classList.add("active");
-        currentIndex = (currentIndex + 1) % newsList.length;
-      }, 500);
-    }
-    newsInterval = setInterval(showNextNews, 4000);
   }
 
   function startLoadingSimulation() {
+    isLoadingActive = true;
     let currentProgress = 2;
     setProgress(currentProgress);
     progressInterval = setInterval(() => {
@@ -165,6 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function stopLoadingSimulation() {
+    isLoadingActive = false;
     if (progressInterval) clearInterval(progressInterval);
     if (newsInterval) clearInterval(newsInterval);
     setProgress(100);
@@ -187,17 +220,32 @@ document.addEventListener("DOMContentLoaded", () => {
         body: formData,
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || "Analysis request failed.");
+      const rawText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        throw new Error(
+          `Server returned HTTP ${response.status}: ${rawText.slice(0, 140)}`,
+        );
       }
 
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          data.detail || `Analysis request failed (HTTP ${response.status}).`,
+        );
+      }
       stopLoadingSimulation();
 
       setTimeout(() => {
-        renderReport(data, selectedType);
-        switchView(viewReport);
+        try {
+          renderReport(data, selectedType);
+          switchView(viewReport);
+        } catch (renderErr) {
+          console.error("Report render error:", renderErr);
+          alert(`Render Error: ${renderErr.message}`);
+          switchView(viewInput);
+        }
       }, 800);
     } catch (error) {
       stopLoadingSimulation();
@@ -206,7 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // --- 6. RENDER REPORT (THE 15 MODULES) ---
+  // --- 6. RENDER REPORT ---
   function colorizeText(text) {
     if (!text) return text;
     const lower = text.toLowerCase();
@@ -227,6 +275,48 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderReport(report, type) {
+    const eqContainer = document.getElementById("equitySectionContainer");
+    const ibContainer = document.getElementById("ibSectionContainer");
+    const legacyHeader = document.querySelector(
+      "#printableReport .report-header-card, #printableReport .report-title-block",
+    );
+    const legacyPdfBtn = document.getElementById("downloadPdfBtn");
+
+    // Modern Two-Step Branded Equity Research Renderer
+    if (type === "equity_research" && window.EquityRenderer) {
+      if (legacyHeader) legacyHeader.style.display = "none";
+      if (legacyPdfBtn) legacyPdfBtn.style.display = "none";
+      if (ibContainer) {
+        ibContainer.classList.add("hidden");
+        ibContainer.style.display = "none";
+      }
+      if (eqContainer) {
+        eqContainer.classList.remove("hidden");
+        eqContainer.style.display = "block";
+        window.EquityRenderer.renderSummary(report, eqContainer);
+      }
+      return;
+    }
+
+    // Modern Two-Step Branded Investment Banking (M&A) Renderer
+    if (type === "investment_banking" && window.IBRenderer) {
+      if (legacyHeader) legacyHeader.style.display = "none";
+      if (legacyPdfBtn) legacyPdfBtn.style.display = "none";
+      if (eqContainer) {
+        eqContainer.classList.add("hidden");
+        eqContainer.style.display = "none";
+      }
+      if (ibContainer) {
+        ibContainer.classList.remove("hidden");
+        ibContainer.style.display = "block";
+        window.IBRenderer.renderSummary(report, ibContainer);
+      }
+      return;
+    }
+
+    // Legacy Fallback (only reached if renderer scripts fail to load)
+    if (legacyHeader) legacyHeader.style.display = "";
+    if (legacyPdfBtn) legacyPdfBtn.style.display = "";
     document.getElementById("reportCompanyTitle").textContent =
       report.company_name;
     document.getElementById("reportTicker").textContent =
@@ -236,14 +326,10 @@ document.addEventListener("DOMContentLoaded", () => {
         ? "Public Markets (Equity)"
         : "M&A / Deals Advisory";
 
-    const eqContainer = document.getElementById("equitySectionContainer");
-    const ibContainer = document.getElementById("ibSectionContainer");
-
     if (type === "equity_research") {
-      ibContainer.style.display = "none";
-      eqContainer.style.display = "block";
+      if (ibContainer) ibContainer.style.display = "none";
+      if (eqContainer) eqContainer.style.display = "block";
 
-      // 1. Verdict & Reverse DCF
       const verdict = report.investment_verdict || {};
       document.getElementById("eqRating").innerHTML = colorizeText(
         verdict.rating,
@@ -252,19 +338,15 @@ document.addEventListener("DOMContentLoaded", () => {
         verdict.current_market_price || "--";
       document.getElementById("eqTarget").textContent =
         verdict.target_price || "--";
-
       document.getElementById("eqUpside").innerHTML = colorizeText(
         verdict.upside_downside,
       );
 
-      // NEW: Swap the label between Upside/Downside based on the negative sign
       const upsideLabel = document.getElementById("eqUpsideLabel");
       if (upsideLabel && verdict.upside_downside) {
-        if (String(verdict.upside_downside).includes("-")) {
-          upsideLabel.innerText = "DOWNSIDE";
-        } else {
-          upsideLabel.innerText = "UPSIDE";
-        }
+        upsideLabel.innerText = String(verdict.upside_downside).includes("-")
+          ? "DOWNSIDE"
+          : "UPSIDE";
       }
 
       document.getElementById("eqHorizon").textContent =
@@ -275,7 +357,7 @@ document.addEventListener("DOMContentLoaded", () => {
         verdict.primary_risk || "--";
       document.getElementById("eqImpliedGrowth").textContent =
         verdict.implied_growth_expectation || "--";
-      // 2. Scores
+
       const scores = report.signature_scores || {};
       countUpNumber("eqScore", scores.earnings_quality_score);
       document.getElementById("eqScoreRationale").textContent =
@@ -286,71 +368,72 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("eqGovRisk").textContent =
         scores.governance_risk_premium || "--";
 
-      // 3. Segment & Unit Economics
       const segTable = document.querySelector("#segmentTable tbody");
-      segTable.innerHTML = "";
-      (report.segment_economics || []).forEach((seg) => {
-        segTable.innerHTML += `<tr><td><strong>${seg.segment_name}</strong></td><td>${seg.revenue_contribution}</td><td style="color:#00d4ff;">${seg.pbit_margin}</td><td><strong>${seg.profit_contribution}</strong></td></tr>`;
-      });
+      if (segTable) {
+        segTable.innerHTML = "";
+        (report.segment_economics || []).forEach((seg) => {
+          segTable.innerHTML += `<tr><td><strong>${seg.segment_name}</strong></td><td>${seg.revenue_contribution}</td><td style="color:#00d4ff;">${seg.pbit_margin}</td><td><strong>${seg.profit_contribution}</strong></td></tr>`;
+        });
+      }
 
       const unitTable = document.querySelector("#unitKpiTable tbody");
-      unitTable.innerHTML = "";
-      (report.unit_economics_kpis || []).forEach((kpi) => {
-        unitTable.innerHTML += `<tr><td><strong>${kpi.kpi_name}</strong></td><td>${kpi.current_value}</td><td>${kpi.analysis_insight}</td></tr>`;
-      });
+      if (unitTable) {
+        unitTable.innerHTML = "";
+        (report.unit_economics_kpis || []).forEach((kpi) => {
+          unitTable.innerHTML += `<tr><td><strong>${kpi.kpi_name}</strong></td><td>${kpi.current_value}</td><td>${kpi.analysis_insight}</td></tr>`;
+        });
+      }
 
-      // 4. Moat & SOTP
       const moatTable = document.querySelector("#moatTable tbody");
-      moatTable.innerHTML = "";
-      (report.economic_moat || []).forEach((m) => {
-        moatTable.innerHTML += `<tr><td><strong>${m.category}</strong></td><td style="color:#00f59b; font-weight:bold;">${m.score}</td><td>${m.evidence}</td></tr>`;
-      });
+      if (moatTable) {
+        moatTable.innerHTML = "";
+        (report.economic_moat || []).forEach((m) => {
+          moatTable.innerHTML += `<tr><td><strong>${m.category}</strong></td><td style="color:#00f59b; font-weight:bold;">${m.score}</td><td>${m.evidence}</td></tr>`;
+        });
+      }
 
       const sotpTable = document.querySelector("#sotpTable tbody");
-      sotpTable.innerHTML = "";
-      (report.sotp_valuation || []).forEach((s) => {
-        sotpTable.innerHTML += `<tr><td><strong>${s.segment}</strong></td><td>${s.applied_multiple}</td><td style="font-weight:bold;">${s.implied_value}</td></tr>`;
-      });
+      if (sotpTable) {
+        sotpTable.innerHTML = "";
+        (report.sotp_valuation || []).forEach((s) => {
+          sotpTable.innerHTML += `<tr><td><strong>${s.segment}</strong></td><td>${s.applied_multiple}</td><td style="font-weight:bold;">${s.implied_value}</td></tr>`;
+        });
+      }
 
-      // 5. Actual vs Prior Year
       const actualTable = document.querySelector("#actualVsPriorTable tbody");
       if (actualTable) {
         actualTable.innerHTML = "";
         const actualData = report.actual_vs_prior_year || [];
-
         if (actualData.length === 0) {
           actualTable.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Data not explicitly found in report</td></tr>`;
         } else {
           actualData.forEach((row) => {
-            actualTable.innerHTML += `<tr>
-                    <td><strong>${row.metric || "--"}</strong></td>
-                    <td>${row.prior_year || "--"}</td>
-                    <td>${row.actual_current || "--"}</td>
-                    <td>${colorizeText(row.yoy_change_pct || "--")}</td>
-                </tr>`;
+            actualTable.innerHTML += `<tr><td><strong>${row.metric || "--"}</strong></td><td>${row.prior_year || "--"}</td><td>${row.actual_current || "--"}</td><td>${colorizeText(row.yoy_change_pct || "--")}</td></tr>`;
           });
         }
       }
 
-      // 6. Scenarios & Catalysts
       const scenTable = document.querySelector("#scenarioTable tbody");
-      scenTable.innerHTML = "";
-      (report.scenario_analysis || []).forEach((scen) => {
-        scenTable.innerHTML += `<tr><td><strong>${scen.scenario_name}</strong></td><td>${scen.assumptions}</td><td style="font-weight:bold;">${scen.target_price}</td></tr>`;
-      });
+      if (scenTable) {
+        scenTable.innerHTML = "";
+        (report.scenario_analysis || []).forEach((scen) => {
+          scenTable.innerHTML += `<tr><td><strong>${scen.scenario_name}</strong></td><td>${scen.assumptions}</td><td style="font-weight:bold;">${scen.target_price}</td></tr>`;
+        });
+      }
 
       const catTable = document.querySelector("#catalystTable tbody");
-      catTable.innerHTML = "";
-      (report.catalyst_calendar || []).forEach((cat) => {
-        catTable.innerHTML += `<tr><td style="color:#00d4ff; font-weight:600;">${cat.timeframe}</td><td>${cat.catalyst_event} <span style="color:var(--text-muted); font-size: 0.8rem;">(pg. ${cat.page_reference})</span></td><td>${cat.impact}</td></tr>`;
-      });
+      if (catTable) {
+        catTable.innerHTML = "";
+        (report.catalyst_calendar || []).forEach((cat) => {
+          catTable.innerHTML += `<tr><td style="color:#00d4ff; font-weight:600;">${cat.timeframe}</td><td>${cat.catalyst_event} <span style="color:var(--text-muted); font-size: 0.8rem;">(pg. ${cat.page_reference})</span></td><td>${cat.impact}</td></tr>`;
+        });
+      }
 
       document.getElementById("eqPolicyRisk").textContent =
         report.policy_and_governance_risk || "--";
     } else {
-      // INVESTMENT BANKING RENDERING
-      eqContainer.style.display = "none";
-      ibContainer.style.display = "block";
+      if (eqContainer) eqContainer.style.display = "none";
+      if (ibContainer) ibContainer.style.display = "block";
 
       document.getElementById("ibStrategicOverview").textContent =
         report.strategic_situation_overview || "--";
@@ -402,23 +485,27 @@ document.addEventListener("DOMContentLoaded", () => {
         ret.irr_and_payback || "--";
 
       const altTable = document.querySelector("#alternativesTable tbody");
-      altTable.innerHTML = "";
-      (report.strategic_alternatives || []).forEach((alt) => {
-        altTable.innerHTML += `<tr><td><strong>${alt.alternative_type}</strong></td><td>${alt.feasibility}</td><td>${alt.rationale}</td></tr>`;
-      });
+      if (altTable) {
+        altTable.innerHTML = "";
+        (report.strategic_alternatives || []).forEach((alt) => {
+          altTable.innerHTML += `<tr><td><strong>${alt.alternative_type}</strong></td><td>${alt.feasibility}</td><td>${alt.rationale}</td></tr>`;
+        });
+      }
 
       const regTable = document.querySelector("#regulatoryTable tbody");
-      regTable.innerHTML = "";
-      (report.regulatory_execution_map || []).forEach((reg) => {
-        regTable.innerHTML += `<tr><td><strong>${reg.step}</strong></td><td>${reg.description}</td></tr>`;
-      });
+      if (regTable) {
+        regTable.innerHTML = "";
+        (report.regulatory_execution_map || []).forEach((reg) => {
+          regTable.innerHTML += `<tr><td><strong>${reg.step}</strong></td><td>${reg.description}</td></tr>`;
+        });
+      }
 
       document.getElementById("ibFinalVerdict").textContent =
         report.strategic_advisory_verdict || "--";
     }
   }
 
-  // --- 7. EXPORT PDF (WHITE-PAPER MODE) ---
+  // --- 7. LEGACY EXPORT PDF FALLBACK ---
   if (downloadPdfBtn) {
     downloadPdfBtn.addEventListener("click", () => {
       const element = document.getElementById("printableReport");
@@ -429,17 +516,11 @@ document.addEventListener("DOMContentLoaded", () => {
         reportTypeInput.value === "equity_research"
           ? "Equity_Research"
           : "Investment_Banking";
-
-      // Get today's date (YYYY-MM-DD format)
       const dateStr = new Date().toISOString().split("T")[0];
-
-      // Exact Nomenclature Rule
       const fileName = `${companyName}_${currentType}_by_Mihir_Madkaikar_${dateStr}.pdf`;
 
       downloadPdfBtn.textContent = "Generating...";
       downloadPdfBtn.disabled = true;
-
-      // DOM-Swap: Instantly apply the clean white-paper styling
       element.classList.add("pdf-mode");
 
       const opt = {
@@ -461,7 +542,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pdf.setPage(i);
             pdf.setFontSize(10);
             pdf.setTextColor(150, 150, 150);
-            // Clean, professional footer injected on every page
             pdf.text(
               `Architected by Mihir Madkaikar | ${dateStr} | Page ${i} of ${totalPages}`,
               0.5,
@@ -471,7 +551,6 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         .save()
         .then(() => {
-          // Instantly restore the beautiful cinematic glass UI
           element.classList.remove("pdf-mode");
           downloadPdfBtn.textContent = "Export PDF";
           downloadPdfBtn.disabled = false;
@@ -487,16 +566,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const sendChatBtn = document.getElementById("sendChatBtn");
   const chatMessages = document.getElementById("chatMessages");
 
-  chatToggleBtn.addEventListener("click", () => {
-    chatWindow.classList.toggle("hidden");
-    if (!chatWindow.classList.contains("hidden")) chatInput.focus();
-  });
+  if (chatToggleBtn && chatWindow) {
+    chatToggleBtn.addEventListener("click", () => {
+      chatWindow.classList.toggle("hidden");
+      if (!chatWindow.classList.contains("hidden") && chatInput) {
+        chatInput.focus();
+      }
+    });
+  }
 
-  closeChatBtn.addEventListener("click", () =>
-    chatWindow.classList.add("hidden"),
-  );
+  if (closeChatBtn && chatWindow) {
+    closeChatBtn.addEventListener("click", () =>
+      chatWindow.classList.add("hidden"),
+    );
+  }
 
   const sendChatMessage = async () => {
+    if (!chatInput) return;
     const text = chatInput.value.trim();
     if (!text) return;
 
@@ -506,7 +592,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let currentContext = "";
     const printableReport = document.getElementById("printableReport");
-    if (printableReport && viewReport.classList.contains("active")) {
+    if (
+      printableReport &&
+      viewReport &&
+      viewReport.classList.contains("active")
+    ) {
       currentContext = printableReport.innerText;
     }
 
@@ -516,19 +606,35 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, context: currentContext }),
       });
-      const data = await response.json();
-      document.getElementById(loadingId).innerHTML = marked.parse(
-        data.response || "Error",
-      );
-    } catch (error) {
-      document.getElementById(loadingId).innerText = "Error connecting to AI.";
+      const rawChat = await response.text();
+      let data;
+      try {
+        data = JSON.parse(rawChat);
+      } catch (_) {
+        data = { response: rawChat };
+      }
+      if (!response.ok) {
+        throw new Error(data.detail || `Chat error (HTTP ${response.status})`);
+      }
+      const replyText = data.response || "Sorry, I encountered an error.";
+      const targetEl = document.getElementById(loadingId);
+      if (targetEl) {
+        targetEl.innerHTML = window.marked
+          ? window.marked.parse(replyText)
+          : replyText;
+      }
+    } catch (_) {
+      const targetEl = document.getElementById(loadingId);
+      if (targetEl) targetEl.innerText = "Error connecting to AI.";
     }
   };
 
-  sendChatBtn.addEventListener("click", sendChatMessage);
-  chatInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") sendChatMessage();
-  });
+  if (sendChatBtn) sendChatBtn.addEventListener("click", sendChatMessage);
+  if (chatInput) {
+    chatInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendChatMessage();
+    });
+  }
 
   function addMessage(text, className) {
     const id = "msg-" + Math.random().toString(36).substr(2, 9);

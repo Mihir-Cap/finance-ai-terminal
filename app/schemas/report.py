@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import List
-
+from typing import List, Literal
 # ==========================================
 # 1. THE SINGLE SOURCE OF TRUTH (FACTS)
 # ==========================================
@@ -93,9 +93,11 @@ class Moat(BaseModel):
     evidence: str
 
 class SOTP(BaseModel):
-    segment: str
-    applied_multiple: str
-    implied_value: str = Field(description="EXACT RAW NUMBER ONLY. NO currency symbols.")
+    segment: str = Field(description="Exact segment name from FACTS, or 'Consolidated'")
+    basis: Literal["ebitda", "pbit", "revenue", "pat"]
+    applied_multiple: float = Field(description="Plain number, e.g. 7.5")
+    rationale: str = ""
+    implied_value: str = Field(default="", description="Leave empty. Python computes it.")
 
 # FIX: Replaced Fabricated Expectations with Audited YoY Performance
 class ActualVsPriorYear(BaseModel):

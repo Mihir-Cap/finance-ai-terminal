@@ -1,14 +1,18 @@
 import os
 import requests
+import difflib
 import warnings
 import re
+import json  # <-- ADD THIS
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 from google import genai
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type, retry_if_exception
 from google.genai import types
 from google.genai.errors import APIError
 from app.core.config import settings
 from app.schemas.report import EquityResearchReport, InvestmentBankingReport
-from ddgs import DDGS  # type: ignore # Swapped to new package name
+from ddgs import DDGS # type: ignore
+from app.pipeline.build_facts import build_facts  # <-- ADD THIS
 
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
 FMP_API_KEY = settings.FMP_API_KEY
@@ -16,15 +20,40 @@ FMP_API_KEY = settings.FMP_API_KEY
 class MathValidationError(Exception):
     pass
 
+# ==========================================
+# TRANSIENT RETRY LOGIC (BLOCK 1)
+# ==========================================
+TRANSIENT_CODES = (429, 500, 503, 504)
+
+def _is_transient(exc) -> bool:
+    return isinstance(exc, APIError) and getattr(exc, "code", None) in TRANSIENT_CODES
+
+def _log_retry(retry_state):
+    exc = retry_state.outcome.exception()
+    print(f"[retry] attempt {retry_state.attempt_number} failed: "
+          f"{type(exc).__name__} code={getattr(exc, 'code', None)}: {exc}")
+
 def retry_on_gemini_unavailable():
     return retry(
         reraise=True,
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=2, min=4, max=30),
-        # Narrowed the exception catch so real code bugs aren't swallowed
-        retry=retry_if_exception_type((APIError, MathValidationError)),
-        before_sleep=lambda retry_state: print(f"API/Math Error. Retrying (Attempt {retry_state.attempt_number})...")
+        retry=retry_if_exception(_is_transient),
+        before_sleep=_log_retry,
     )
+
+@retry_on_gemini_unavailable()
+def _generate_structured(prompt: str, schema):
+    response = client.models.generate_content(
+        model="gemini-3.6-flash",
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=schema,
+            temperature=0.1,
+        ),
+    )
+    return response.parsed
 
 def extract_float(text) -> float:
     if not text: return 0.0
@@ -41,17 +70,24 @@ def safe_float(val, default=0.0) -> float:
 def fmp_get(url: str) -> list | dict:
     try:
         r = requests.get(url, timeout=15)
-        data = r.json()
-        if isinstance(data, dict) and ("Error Message" in data or "message" in data or "Error" in data):
-            print(f"FMP API ERROR [{url.split('?')[0]}]:", data)
+        if r.status_code != 200:
             return []
+            
+        try:
+            data = r.json()
+        except ValueError:
+            # Silently catch FMP returning blank HTML instead of JSON
+            return []
+            
+        if isinstance(data, dict) and ("Error Message" in data or "message" in data or "Error" in data):
+            return []
+            
         return data
-    except Exception as e:
-        print(f"REQUEST ERROR [{url.split('?')[0]}]:", e)
+    except Exception:
         return []
 
 # --- 1. STRICT CURRENCY & MATH ENGINE ---
-def validate_and_compute_equity(report: EquityResearchReport, raw_data: dict) -> EquityResearchReport:
+def _legacy_validate_and_compute_equity(report: EquityResearchReport, raw_data: dict) -> EquityResearchReport:
     cmp = raw_data.get("cmp", 0.0)
     shares = raw_data.get("shares_out", 0.0)
     net_debt = raw_data.get("net_debt", 0.0)
@@ -130,6 +166,110 @@ def validate_and_compute_equity(report: EquityResearchReport, raw_data: dict) ->
 
     report.investment_verdict.implied_growth_expectation = bridge
     return report
+
+# ==========================================
+# BLOCK 3 - DETERMINISTIC VALUATION MATH
+# ==========================================
+CRORE = 10_000_000
+
+def _v(fact):
+    return fact.get("v") if isinstance(fact, dict) else None
+
+def _find_metric(facts: dict, segment_name: str, basis: str):
+    """Returns the metric in INR crore from facts.json, or None."""
+    name = segment_name.strip().lower()
+    if name in ("consolidated", "company", "group", "total"):
+        key = {"ebitda": "ebitda", "revenue": "revenue", "pat": "pat"}.get(basis)
+        return _v((facts.get("income") or {}).get(key, {})) if key else None
+    
+    rows = (facts.get("segments") or {}).get("rows", [])
+    by_name = {r["name"].lower(): r for r in rows}
+    match = difflib.get_close_matches(name, list(by_name), n=1, cutoff=0.6)
+    return _v(by_name[match[0]].get(basis)) if match else None
+
+
+def compute_equity_valuation(report, facts: dict, raw_data: dict):
+    if not raw_data.get("is_indian", False):
+        return _legacy_validate_and_compute_equity(report, raw_data)   # USD filings: old path
+
+    notes = []
+    cmp_ = raw_data.get("cmp", 0.0)
+    verdict = report.investment_verdict
+
+    # ---- shares (in crore): prefer the filing, cross-check with the market feed ----
+    bal = facts.get("balance") or {}
+    rep_shares = _v(bal.get("shares_outstanding_cr"))
+    mkt_shares = raw_data.get("shares_out", 0.0) / CRORE
+    if rep_shares and mkt_shares and abs(rep_shares / mkt_shares - 1) > 0.05:
+        notes.append(f"Share count in filing ({rep_shares:,.2f} Cr) differs >5% from market data "
+                     f"({mkt_shares:,.2f} Cr); market data used.")
+        shares_cr = mkt_shares
+    else:
+        shares_cr = rep_shares or mkt_shares
+
+    # ---- net debt (crore) from the filing ----
+    gross, cash = _v(bal.get("gross_debt")), _v(bal.get("cash_and_investments"))
+    if cash is not None:
+        net_debt_cr = (gross or 0.0) - cash
+        if gross is None:
+            notes.append("No borrowings found in filing; treated as zero (lease liabilities not included).")
+    else:
+        net_debt_cr = raw_data.get("net_debt", 0.0) / CRORE
+        notes.append("Net debt taken from market-data API because the filing value was not extracted.")
+
+    # ---- SOTP: python multiplies, the LLM only chose segment, basis and multiple ----
+    ev_cr = eq_cr = 0.0
+    kept = []
+    for item in report.sotp_valuation:
+        metric = _find_metric(facts, item.segment, item.basis)
+        if metric is None:
+            notes.append(f"Dropped SOTP row '{item.segment}': no {item.basis} value in facts.")
+            continue
+        value = metric * item.applied_multiple
+        item.implied_value = f"₹{value:,.0f} Cr"
+        if item.basis == "pat":
+            eq_cr += value          # P/E gives EQUITY value directly: no net-debt deduction
+        else:
+            ev_cr += value          # EV multiples give enterprise value
+        kept.append(item)
+    report.sotp_valuation = kept
+
+    if not kept or not shares_cr:
+        verdict.rating, verdict.target_price, verdict.upside_downside = "N/A", "N/A", "--"
+        verdict.implied_growth_expectation = ("Target price not computed: missing "
+                                              + ("valuation inputs. " if not kept else "share count. ")
+                                              + " ".join(notes))
+        return report
+
+    equity_cr = ev_cr - net_debt_cr + eq_cr
+    discount = 0.04 if len(kept) >= 3 else 0.0       # conglomerate discount only for multi-segment groups
+    fair_ps = equity_cr / shares_cr                  # crore / crore = rupees per share
+    target = fair_ps * (1 - discount)
+
+    mcap_cr = cmp_ * shares_cr
+    if mcap_cr and not (0.2 <= equity_cr / mcap_cr <= 5):
+        notes.append("SOTP equity value is more than 5x away from market cap: check multiples and units.")
+
+    if cmp_ > 0:
+        upside = target / cmp_ - 1
+        verdict.rating = "BUY" if upside > 0.15 else "SELL" if upside < -0.05 else "HOLD"
+        verdict.upside_downside = f"{upside * 100:+.2f}%"
+        verdict.current_market_price = f"₹{cmp_:,.2f}"
+    else:
+        verdict.rating, verdict.upside_downside = "N/A", "--"
+        notes.append("No market price available, so rating and upside are not computed.")
+    verdict.target_price = f"₹{target:,.2f}"
+
+    verdict.implied_growth_expectation = (
+        f"Valuation bridge: enterprise value from EV-based rows ₹{ev_cr:,.0f} Cr"
+        f" + equity value from P/E rows ₹{eq_cr:,.0f} Cr"
+        f" − net debt ₹{net_debt_cr:,.0f} Cr = equity value ₹{equity_cr:,.0f} Cr."
+        f" ÷ {shares_cr:,.2f} Cr shares = ₹{fair_ps:,.2f} per share."
+        f" Conglomerate discount {discount * 100:.0f}% → target ₹{target:,.2f}."
+        + ((" Data notes: " + " ".join(notes)) if notes else "")
+    )
+    return report
+
 
 def validate_and_compute_ib(report: InvestmentBankingReport) -> InvestmentBankingReport:
     return report
@@ -287,64 +427,68 @@ def search_market_data(company_name: str, ticker_symbol: str) -> tuple[str, dict
     )
     return response.text, raw_data
 
-@retry_on_gemini_unavailable()
-def generate_equity_report(pdf_file_path: str, company_name: str, live_data: str, raw_data: dict, user_thesis: str = "") -> EquityResearchReport:
-    uploaded_pdf = client.files.upload(file=pdf_file_path)
-    
+# ==========================================
+# BLOCK 2 - THE REPORT GENERATORS
+# ==========================================
+def _compact_facts(node):
+    """Drops quotes/units to save tokens; keeps value + page + status."""
+    if isinstance(node, dict):
+        if "v" in node and "page" in node:
+            return {"v": node["v"], "page": node["page"], "status": node.get("status")}
+        return {k: _compact_facts(v) for k, v in node.items() if k != "data_quality"}
+    if isinstance(node, list):
+        return [_compact_facts(x) for x in node]
+    return node
+
+
+def generate_equity_report(facts_dict: dict, company_name: str, live_data: str,
+                           raw_data: dict, user_thesis: str = ""):
+    facts_json_str = json.dumps(_compact_facts(facts_dict), indent=1)
     prompt = f"""
     You are a Lead Buy-Side Equity Research Analyst. Conduct an Equity Research analysis on {company_name}.
-    
+
     CRITICAL INSTRUCTIONS:
-    1. For SOTP Valuation `implied_value`, output EXACT RAW UNFORMATTED NUMBERS (e.g. 50000000000). Do NOT use Currency Symbols.
-    2. Do NOT compute the final Target Price. Leave it blank or 0.
-    3. SOTP TABLE RULES: ONLY include Operating Segments. DO NOT guess random speculative multiples. You MUST anchor your `applied_multiple` strictly to the live P/E or EV multiple provided in the METRICS below. Multiply the segment's actual revenue or EBITDA from the PDF by this live metric to calculate the `implied_value`. This ensures the SOTP logically bridges to the company's actual Live Enterprise Value.
-    4. ACTUAL VS PRIOR YEAR: You MUST return exactly 5 rows in the `actual_vs_prior_year` array: "Revenue", "EBITDA", "PAT", "EPS", and "Net Debt/EBITDA". If a metric is missing from the PDF, output "N/A" for its values. DO NOT RETURN AN EMPTY ARRAY.
-    5. POLICY & GOVERNANCE RISK: Tailor this section strictly to the company's operating country and sector. If it is a US stock, explicitly cite US regulatory bodies (e.g., SEC, FDA, FTC) and US policies. If it is an Indian stock, explicitly cite Indian regulatory bodies (e.g., SEBI, RBI, CCI) and Indian policies. Do not use generic risk statements.
+    1. SINGLE SOURCE OF TRUTH: use ONLY the numbers in the FACTS JSON. Never invent a number.
+    2. Do NOT compute the target price, rating, upside, or any SOTP implied value. Python does that.
+    3. SOTP TABLE: each row needs `segment` (must match a segment name in FACTS, or 'Consolidated'),
+       `basis` (ebitda | pbit | revenue | pat; only a metric that exists in FACTS for that row),
+       `applied_multiple` (a plain number, anchored to the live P/E or EV/EBITDA in METRICS) and
+       `rationale`. Leave `implied_value` empty.
+       If the company has no business segments with reported profit (for example IT services that
+       report by geography), return ONE row: segment='Consolidated', basis='pat',
+       applied_multiple=<live P/E>.
+    4. ACTUAL VS PRIOR YEAR: exactly 5 rows: "Revenue", "EBITDA", "PAT", "EPS", "Net Debt/EBITDA".
+       Use "N/A" if missing.
+    5. POLICY & GOVERNANCE RISK: tailor strictly to the company's country and sector.
+    6. USER THESIS (optional; shape the narrative with it, but it never overrides FACTS): {user_thesis or "None"}
 
-    --- VERIFIED LIVE METRICS & RECENT DISCLOSURES ---
+    --- LIVE METRICS (market data, not from the filing) ---
     {live_data}
-    
-    Output strictly conforming to the EquityResearchReport schema.
-    """
-    
-    try:
-        response = client.models.generate_content(
-            model='gemini-3.6-flash',
-            contents=[prompt, uploaded_pdf],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=EquityResearchReport,
-                temperature=0.1,
-            )
-        )
-        return validate_and_compute_equity(response.parsed, raw_data)
-    finally:
-        client.files.delete(name=uploaded_pdf.name)
 
-@retry_on_gemini_unavailable()
-def generate_ib_report(pdf_file_path: str, company_name: str, live_data: str, user_thesis: str = "") -> InvestmentBankingReport:
-    uploaded_pdf = client.files.upload(file=pdf_file_path)
-    
+    --- FACTS JSON (SINGLE SOURCE OF TRUTH) ---
+    {facts_json_str}
+    """
+    report = _generate_structured(prompt, EquityResearchReport)
+    return compute_equity_valuation(report, facts_dict, raw_data)
+
+
+def generate_ib_report(facts_dict: dict, company_name: str, live_data: str, user_thesis: str = ""):
+    facts_json_str = json.dumps(_compact_facts(facts_dict), indent=1)
     prompt = f"""
     You are a Managing Director in M&A. Prepare a Strategic Advisory Profile for {company_name}.
-    --- VERIFIED LIVE METRICS & RECENT DISCLOSURES ---
+
+    CRITICAL INSTRUCTIONS:
+    1. SINGLE SOURCE OF TRUTH: use ONLY the numbers in the FACTS JSON. Never invent a number.
+    2. STRATEGIC MANDATE from the user (the hypothetical transaction MUST follow it if given): {user_thesis or "None given. Choose the most feasible transaction yourself."}
+    3. Label buyer names as illustrative archetypes, not facts.
+
+    --- LIVE METRICS (market data, not from the filing) ---
     {live_data}
-    Output strictly conforming to the InvestmentBankingReport schema.
+
+    --- FACTS JSON (SINGLE SOURCE OF TRUTH) ---
+    {facts_json_str}
     """
-    
-    try:
-        response = client.models.generate_content(
-            model='gemini-3.6-flash',
-            contents=[prompt, uploaded_pdf],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=InvestmentBankingReport,
-                temperature=0.1,
-            )
-        )
-        return validate_and_compute_ib(response.parsed)
-    finally:
-        client.files.delete(name=uploaded_pdf.name)
+    return validate_and_compute_ib(_generate_structured(prompt, InvestmentBankingReport))
 
 def answer_finance_question(message: str, context: str = "") -> str:
     prompt = f"CURRENT TERMINAL CONTEXT:\n{context}\n\nUSER QUESTION:\n{message}"

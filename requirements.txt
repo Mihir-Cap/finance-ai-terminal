@@ -8,5 +8,3 @@ pydantic
 pydantic-settings
 python-dotenv
 jinja2
-ddgs
-yfinance
